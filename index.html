@@ -6087,11 +6087,15 @@ if(r.isShip){
 
   met = hasStars && hasGear;
 
-  gap = met ? 0 : 1;
+  const starHave = entry ? Math.min(Math.max(yourStars - 1, 0), 6) : 0;
 
-  totalNeeded += 1;
+  const gearHave = entry ? (yourRelic >= 1 ? 11 : Math.min(Math.max(yourGear - 1, 0), 11)) : 0;
 
-  if(met) totalHave += 1;
+  gap = met ? 0 : (17 - (starHave + gearHave));
+
+  totalNeeded += 17;
+
+  totalHave += met ? 17 : (starHave + gearHave);
 
 }else{
 
@@ -6338,7 +6342,7 @@ return`<div class='unlock-card'>
 
       <span class='pct'>${pct}% complete</span>
 
-      <span>${gap.totalGap===0?'All requirements met!':gap.totalGap+' relic levels remaining'}</span>
+      <span>${gap.totalGap===0?'All requirements met!':gap.totalGap+' levels remaining'}</span>
 
     </div>
 
@@ -6963,4 +6967,3 @@ pgRender();
 </body>
 
 </html>
-
