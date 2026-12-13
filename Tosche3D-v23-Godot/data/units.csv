@@ -1,0 +1,11 @@
+id,name,team,max_hp,protection,attack,speed,special,color
+scout,Frontier Scout,ally,100,20,23,110,aimed_shot,#4a90d9
+warden,Iron Warden,ally,145,35,29,85,shield_bash,#8a9099
+medic,Field Medic,ally,95,15,17,100,stim_shot,#4caf72
+drone,Drone,enemy,65,10,10,90,heavy_blast,#d08a2a
+guard,Guard,enemy,100,25,15,85,heavy_blast,#a04a2a
+sentinel,Sentinel,enemy,110,20,18,105,heavy_blast,#9b59b6
+captain,Captain,enemy,155,30,23,115,heavy_blast,#c0392b
+raider,Raider,enemy,120,15,21,110,heavy_blast,#e67e22
+rift_captain,Rift Captain,enemy,180,35,27,120,heavy_blast,#8e44ad
+commander,Commander,enemy,240,40,33,125,heavy_blast,#7b1f1f
