@@ -1,0 +1,67 @@
+# Tosche 3D v24 (Godot)
+
+A fresh start in Godot 4, built one slice at a time. Nothing from v21 is reused except
+the character names and stats. Your v15–v21 projects and saves aren't touched.
+
+## Slice 3: heroes level up (new in v24)
+
+- Winning a stage gives **every hero** the XP in the stage's `xp` column
+  (20, 30, 45, 60, 80). Replaying a stage gives XP again. There's no energy.
+- `data/levels.csv` sets how much total XP each level needs and its `stat_bonus`:
+  the percent added to a hero's health, protection and attack (not speed).
+  Levels go from 1 to 10 (+100%).
+- The Campaign screen shows each hero's level and the XP to the next one. The
+  battle shows "Lv N" over each hero, and the victory panel lists level-ups.
+- Hero XP is saved with your stage progress (v24's own save file).
+- In simulated battles, stage 4 is won from level 5 (about 5 replays of stage 3), and
+  stage 5 from about level 9 (about 10 more wins of stage 4).
+
+## Slice 2: campaign stages
+
+- The game opens on a **Campaign** screen listing the 5 stages from `data/stages.csv`.
+- Stage 1 is open. Winning a stage opens the next one; cleared stages show a tick.
+  You can replay any open stage as often as you like. There's no energy.
+- Each stage's `enemies` column lists unit ids from `units.csv`, separated by spaces.
+  The same enemy can appear more than once.
+- After a battle: **Play again** or **Back to stages**.
+- Progress is saved in Godot's user folder for this project
+  (`~/Library/Application Support/Godot/app_userdata/Tosche 3D v24/progress.cfg`),
+  so older versions' saves aren't touched. Delete that file to start over.
+  The tests use a separate throwaway save.
+
+## Slice 1: one 3D battle
+
+Three heroes (Frontier Scout, Iron Warden, Field Medic) fight three enemies (Captain,
+Guard, Drone) in a grey-box 3D arena.
+
+- **Turn meter:** every unit's meter fills by its speed; whoever reaches 100% acts.
+  Faster units get more turns. The meter shows over each unit.
+- **Abilities:** every unit has a Basic Attack and one Special. A Special goes on
+  cooldown after use; the button shows "ready in N" until it's back.
+- **Protection** soaks damage before health.
+- **Your turn:** the yellow ring shows who's acting. Click an enemy box to pick the
+  target (red ring), then press an ability button.
+- **Enemy turn:** enemies use their Special when it's ready and hit your weakest hero.
+- Victory or Defeat ends the battle, with a **Play again** button. No energy, no limits.
+
+### Play it on the Mac
+
+1. Open Godot. In the Project Manager choose **Import**, pick
+   `Tosche3D-v24-Godot/project.godot`, then **Import & Edit**.
+2. Press **Cmd+B** (or the ▶ Play button, top right).
+
+### Test it
+
+Double-click `Run-Tests.command` (it expects Godot at `/Applications/Godot.app`), or run:
+
+    /Applications/Godot.app/Contents/MacOS/Godot --headless --script res://tests/test_battle.gd
+
+from this folder. It checks the rules, the stage and level tables, XP and saving, then plays two full
+battles of stage 3 in the real scene (one automatic, one by pressing the buttons). It ends with `ALL CHECKS PASSED`.
+
+### Edit the tables
+
+Stats are in `data/units.csv`, `data/abilities.csv`, `data/stages.csv` and `data/levels.csv` (open in Numbers or any
+text editor). `power` multiplies the user's attack; `cooldown` is how many of the
+user's turns the Special is unavailable for. Every `ally` row in `units.csv`
+joins every battle. `enemy` rows only appear when a stage lists them.

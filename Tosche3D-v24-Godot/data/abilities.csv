@@ -1,0 +1,6 @@
+id,name,power,cooldown
+basic,Basic Attack,1.0,0
+aimed_shot,Aimed Shot,1.6,2
+shield_bash,Shield Bash,1.4,2
+stim_shot,Stim Shot,1.3,2
+heavy_blast,Heavy Blast,1.5,3

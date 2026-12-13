@@ -1,0 +1,13 @@
+; Tosche 3D v22 (Godot). Open this file from the Godot Project Manager.
+config_version=5
+
+[application]
+
+config/name="Tosche 3D v22"
+run/main_scene="res://battle.tscn"
+config/features=PackedStringArray("4.3")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720

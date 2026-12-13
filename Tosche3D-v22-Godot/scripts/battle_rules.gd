@@ -1,0 +1,106 @@
+# Battle rules for slice 1. No nodes, no drawing, so the test can run it on its own.
+# Stats come from data/units.csv and data/abilities.csv.
+extends RefCounted
+
+const TURN_METER_FULL := 1000.0
+
+var units: Array = []       # one Dictionary per unit, in table order
+var abilities := {}         # ability id -> Dictionary
+
+
+static func load_csv(path: String) -> Array:
+	var rows: Array = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("Cannot open " + path)
+		return rows
+	var header := file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() < header.size() or line[0].strip_edges() == "":
+			continue
+		var row := {}
+		for i in header.size():
+			row[header[i].strip_edges()] = line[i].strip_edges()
+		rows.append(row)
+	return rows
+
+
+func setup(units_path := "res://data/units.csv", abilities_path := "res://data/abilities.csv") -> void:
+	abilities.clear()
+	for row in load_csv(abilities_path):
+		abilities[row.id] = {
+			"id": row.id, "name": row.name,
+			"power": float(row.power), "cooldown": int(row.cooldown),
+		}
+	units.clear()
+	for row in load_csv(units_path):
+		units.append({
+			"id": row.id, "name": row.name, "team": row.team,
+			"max_hp": int(row.max_hp), "hp": int(row.max_hp),
+			"max_protection": int(row.protection), "protection": int(row.protection),
+			"attack": int(row.attack), "speed": int(row.speed),
+			"special": row.special, "color": row.color,
+			"turn_meter": 0.0, "cooldown": 0,
+		})
+
+
+func alive(team: String) -> Array:
+	return units.filter(func(u): return u.team == team and u.hp > 0)
+
+
+func result() -> String:
+	if alive("enemy").is_empty():
+		return "won"
+	if alive("ally").is_empty():
+		return "lost"
+	return ""
+
+
+# Fill every living unit's turn meter by its speed until someone reaches full.
+# That unit's meter is emptied and its special's cooldown ticks down by one.
+func next_actor() -> Dictionary:
+	var living := units.filter(func(u): return u.hp > 0)
+	if living.is_empty():
+		return {}
+	var wait := INF
+	for u in living:
+		wait = min(wait, max(0.0, (TURN_METER_FULL - u.turn_meter) / u.speed))
+	for u in living:
+		u.turn_meter += wait * u.speed
+	var actor: Dictionary = living[0]
+	for u in living:
+		if u.turn_meter > actor.turn_meter:
+			actor = u
+	actor.turn_meter = max(0.0, actor.turn_meter - TURN_METER_FULL)
+	actor.cooldown = max(0, actor.cooldown - 1)
+	return actor
+
+
+func can_use(user: Dictionary, ability_id: String) -> bool:
+	if ability_id == "basic":
+		return true
+	return ability_id == user.special and user.cooldown == 0
+
+
+# Hits the target. Protection soaks damage before health, as in the v21 rules.
+func use_ability(user: Dictionary, ability_id: String, target: Dictionary) -> Dictionary:
+	var ability: Dictionary = abilities[ability_id]
+	var damage := int(round(user.attack * ability.power))
+	var absorbed: int = min(target.protection, damage)
+	target.protection -= absorbed
+	target.hp = max(0, target.hp - (damage - absorbed))
+	if ability_id != "basic":
+		user.cooldown = ability.cooldown
+	return {"ability": ability.name, "damage": damage, "absorbed": absorbed, "defeated": target.hp == 0}
+
+
+# Enemies use their special when it's ready, and always hit the weakest ally.
+func enemy_choice(user: Dictionary) -> Dictionary:
+	var targets := alive("ally")
+	var target: Dictionary = targets[0]
+	for t in targets:
+		if t.hp < target.hp:
+			target = t
+	var ability_id: String = user.special if can_use(user, user.special) else "basic"
+	return {"ability": ability_id, "target": target}
