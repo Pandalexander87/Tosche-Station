@@ -1,0 +1,26 @@
+id,name,team,max_hp,protection,attack,speed,special,color
+scout,Frontier Scout,ally,100,20,23,110,aimed_shot,#4a90d9
+warden,Iron Warden,ally,145,35,29,85,shield_bash,#8a9099
+medic,Field Medic,ally,95,15,17,100,stim_shot,#4caf72
+drone,Drone,enemy,65,10,10,90,heavy_blast,#d08a2a
+guard,Guard,enemy,100,25,15,85,heavy_blast,#a04a2a
+sentinel,Sentinel,enemy,110,20,18,105,heavy_blast,#9b59b6
+captain,Captain,enemy,155,30,23,115,heavy_blast,#c0392b
+raider,Raider,enemy,120,15,21,110,heavy_blast,#e67e22
+rift_captain,Rift Captain,enemy,180,35,27,120,heavy_blast,#8e44ad
+commander,Commander,enemy,240,40,33,125,heavy_blast,#7b1f1f
+salt_skipper,Salt Skipper,enemy,165,0,24,100,basic,#c9b27c
+glasswing,Glasswing,enemy,80,0,18,120,basic,#9ad0e0
+spur_runner,Spur Runner,enemy,235,0,27,105,basic,#a8763e
+dust_kite,Dust Kite,enemy,125,0,24,135,basic,#d4b483
+mirage_hound,Mirage Hound,enemy,410,0,40,115,basic,#e0a060
+flood_borer,Flood Borer,enemy,200,0,26,80,basic,#4a7a8c
+chain_gnawer,Chain Gnawer,enemy,120,0,17,95,basic,#6f6f6f
+lockbreaker,Lockbreaker,enemy,260,0,30,80,basic,#5a5a7a
+gate_cracker,Gate Cracker,enemy,185,0,22,100,basic,#7a6a5a
+the_undertow,The Undertow,enemy,415,0,43,85,basic,#2a4a6a
+blight_mite,Blight Mite,enemy,145,0,20,90,basic,#8aa04a
+rotwing,Rotwing,enemy,106,0,13,110,basic,#7a5a3a
+bark_crawler,Bark Crawler,enemy,212,0,24,90,basic,#6a4a2a
+spore_wasp,Spore Wasp,enemy,176,0,18,115,basic,#b0c050
+hollow_bloom,Hollow Bloom,enemy,425,0,33,95,basic,#a05a8a
