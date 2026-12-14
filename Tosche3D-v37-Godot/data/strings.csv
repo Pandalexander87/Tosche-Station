@@ -1,0 +1,37 @@
+key,text
+campaign.title,Campaign
+campaign.heroLine,{name}  Lv {level}  ({next})
+campaign.maxLevel,max level
+campaign.xpToNext,{xp} XP to next
+campaign.modeLocked,{mode} (clear {after} first)
+campaign.stage,{status}{id}. {name}  ({count} enemies, +{xp} XP)
+campaign.cleared,✓ 
+campaign.locked,Locked: 
+nav.trials,Hero Trials
+nav.bestiary,Bestiary
+nav.atlas,Atlas
+nav.palettes,Palettes
+nav.history,History
+nav.saveDoctor,Save Doctor
+nav.inbox,Inbox
+nav.camp,Camp
+nav.season,Season
+battle.turn,{title}  |  {name}'s turn
+battle.action,{name} uses {ability} on {target}: {damage} damage
+battle.blocked, ({amount} blocked by protection)
+battle.defeated,. {target} is defeated!
+battle.cooldown, (ready in {turns})
+battle.victory,Victory!
+battle.defeat,Defeat
+battle.fightAgain,Play again
+battle.back,Back
+battle.damageDealt,Damage dealt: {list}
+unit.defeated,{name}\nDefeated
+unit.level,{name}  Lv {level}
+unit.stats,{name}\nHP {hp}/{maxHp}  Prot {prot}\nTurn meter {meter}%
+title.stage,{stage} ({mode})
+title.trial,{trial} (tier {tier})
+rewards.xpEach,+{xp} XP for each hero
+rewards.paid,{rewards} = +{xp} XP for each hero
+rewards.levelUp,{name} reached level {level}!
+trial.won,Trial tier won! Claim the reward on the Hero Trials screen.
