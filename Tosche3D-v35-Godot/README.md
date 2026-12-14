@@ -11,7 +11,7 @@ the character names and stats. Your v15–v21 projects and saves aren't touched.
   items expire after 30 days and the newest 100 are kept (`data/inbox_settings.csv`).
 - The inbox is saved with your progress, and the Save Doctor checks it.
 - Like Codex's, it's a place for other features to send rewards. The guild's weekly
-  reward (v37) arrives here.
+  reward (v38) arrives here.
 
 ## Slice 13: seeded random
 
