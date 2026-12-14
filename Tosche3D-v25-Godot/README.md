@@ -13,8 +13,9 @@ the character names and stats. Your v15–v21 projects and saves aren't touched.
   (Hard 1.25x / 1.25x / 1.1x / 1.25x, Nightmare 1.5x / 1.5x / 1.2x / 1.5x)
   and multiplies the stage's XP (Hard 1.5x, Nightmare 2x). Heroes are unchanged.
 - The mode you picked and each mode's progress are saved.
-- With today's level cap (level 10, +100%), simulated runs can't win Hard stage 5
-  (needs about +160%) or Nightmare stages 4–5 (stage 5 needs about +220%).
+- To make every mode winnable, `levels.csv` now goes to **level 15** (+250%).
+  In simulated runs, Hard stage 5 is won from about level 12 and Nightmare stage 5
+  from about level 14.
 
 ## Slice 3: heroes level up
 
@@ -22,7 +23,7 @@ the character names and stats. Your v15–v21 projects and saves aren't touched.
   (20, 30, 45, 60, 80). Replaying a stage gives XP again. There's no energy.
 - `data/levels.csv` sets how much total XP each level needs and its `stat_bonus`:
   the percent added to a hero's health, protection and attack (not speed).
-  Levels go from 1 to 10 (+100%).
+  Levels go from 1 to 15 (+250%) since v25; v24 stopped at 10 (+100%).
 - The Campaign screen shows each hero's level and the XP to the next one. The
   battle shows "Lv N" over each hero, and the victory panel lists level-ups.
 - Hero XP is saved with your stage progress (this version's own save file).

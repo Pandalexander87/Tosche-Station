@@ -156,19 +156,19 @@ func _level_checks() -> void:
 	game.save_path = "user://test_progress.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	game.load_all()
-	check(game.levels.size() == 10 and game.stages[0].xp == 20, "level table and stage XP load")
+	check(game.levels.size() == 15 and game.stages[0].xp == 20, "level table and stage XP load")
 	check(game.level_of("scout") == 1 and game.xp_to_next("scout") == 40, "new heroes start at level 1, 40 XP to level 2")
 	check(game.award_xp(20).is_empty() and game.level_of("scout") == 1, "20 XP is not enough to level")
 	var up: Array = game.award_xp(20)
 	check(up.size() == 3 and game.level_of("warden") == 2, "40 XP: every hero reaches level 2")
 	check(game.hero_bonuses().scout == 10, "level 2 gives +10% stats")
 	game.award_xp(100000)
-	check(game.level_of("medic") == 10 and game.xp_to_next("medic") == -1 and game.hero_xp.medic == 1080,
-		"XP stops at max level 10")
+	check(game.level_of("medic") == 15 and game.xp_to_next("medic") == -1 and game.hero_xp.medic == 2400,
+		"XP stops at max level 15")
 	var reloaded: Node = load("res://scripts/game.gd").new()
 	reloaded.save_path = game.save_path
 	reloaded.load_all()
-	check(reloaded.level_of("scout") == 10, "hero XP survives a restart")
+	check(reloaded.level_of("scout") == 15, "hero XP survives a restart")
 
 	var r := BattleRules.new()
 	r.setup(["drone"], {"scout": 50})
