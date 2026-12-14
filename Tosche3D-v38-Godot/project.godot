@@ -1,0 +1,17 @@
+; Tosche 3D v38 (Godot). Open this file from the Godot Project Manager.
+config_version=5
+
+[application]
+
+config/name="Tosche 3D v38"
+run/main_scene="res://stage_select.tscn"
+config/features=PackedStringArray("4.3")
+
+[autoload]
+
+Game="*res://scripts/game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720

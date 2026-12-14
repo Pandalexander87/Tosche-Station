@@ -1,0 +1,4 @@
+id,name,hp,attack,speed,protection,reward_multiplier,unlock_after
+normal,Normal,1,1,1,1,1,
+hard,Hard,1.25,1.25,1.1,1.25,1.5,normal
+nightmare,Nightmare,1.5,1.5,1.2,1.5,2,hard

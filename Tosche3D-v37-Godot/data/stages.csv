@@ -1,0 +1,6 @@
+id,name,enemies,xp
+1,Training Outpost,drone,20
+2,Iron Blockade,sentinel drone,30
+3,Relay Station,captain guard drone,45
+4,Rift Crossing,rift_captain raider drone guard,60
+5,Citadel Siege,commander sentinel raider drone guard,80

@@ -1,0 +1,10 @@
+hero,name,tier,level,enemies,rewards
+scout,Tracks in the Salt,1,3,salt_skipper,credits:30
+scout,Tracks in the Salt,2,8,glasswing spur_runner,gear:5
+scout,Tracks in the Salt,3,15,dust_kite mirage_hound,simTickets:2
+warden,Hold the Sluice,1,3,flood_borer,credits:30
+warden,Hold the Sluice,2,8,chain_gnawer lockbreaker,gear:5
+warden,Hold the Sluice,3,15,gate_cracker the_undertow,simTickets:2
+medic,Quarantine at Bell Orchard,1,3,blight_mite,credits:30
+medic,Quarantine at Bell Orchard,2,8,rotwing bark_crawler,gear:5
+medic,Quarantine at Bell Orchard,3,15,spore_wasp hollow_bloom,simTickets:2

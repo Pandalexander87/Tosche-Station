@@ -1,0 +1,10 @@
+hero,id,name,primary,accent,unlock_level
+scout,scout-tide,Tide Tracker,#334C59,#63ECD4,0
+scout,scout-bracken,Bracken Trail,#31533B,#F5BC57,5
+scout,scout-ember,Ember Ridge,#A23225,#FFE6A3,10
+warden,warden-foundry,Foundry Watch,#303C46,#F59954,0
+warden,warden-glacier,Glacier Wall,#B6D8EB,#204385,5
+warden,warden-basalt,Gilded Basalt,#2B2339,#F4CD65,10
+medic,medic-mint,Clinic Mint,#DDF3EB,#096E62,0
+medic,medic-flare,Rescue Flare,#A1284D,#FFE2D4,5
+medic,medic-pulse,Violet Pulse,#452A71,#73F6C4,10

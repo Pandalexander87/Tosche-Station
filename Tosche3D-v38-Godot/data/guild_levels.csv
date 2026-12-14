@@ -1,0 +1,6 @@
+level,threshold,weekly_rewards
+1,0,credits:10 simTickets:1
+2,400,credits:20 simTickets:2
+3,1000,credits:30 simTickets:3 gear:1
+4,2000,credits:40 simTickets:4 gear:2
+5,3500,credits:50 simTickets:5 gear:3

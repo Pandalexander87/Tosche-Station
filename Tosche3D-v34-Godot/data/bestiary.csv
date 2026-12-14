@@ -1,0 +1,17 @@
+id,name,family,role,description,passive,hp,speed,attack,protection
+flint-skitter,Flint Skitter,Kiln Brood,Attacker,A six-legged hunter that strikes sparks as it runs across the furnace floor.,Deals extra damage to targets that have lost all their protection.,0.85,1.2,1.25,0.75
+vaultshell,Vaultshell,Kiln Brood,Tank,This burrower bakes a fresh layer of clay onto its back each spring.,Takes half damage from the first hit after its protection breaks.,1.5,0.75,0.8,1.8
+glaze-moth,Glaze Moth,Kiln Brood,Healer,Its coppery wing dust melts into the cracks in a nestmate's shell.,"At the end of its turn, restores a little protection to the ally with the least.",0.95,1.1,0.7,1.15
+vent-piper,Vent Piper,Kiln Brood,Support,A long-necked grub that whistles warnings through rows of hollow spines.,"When an ally loses its last point of protection, that ally gains turn meter.",1.1,1.15,0.85,1
+ripplejaw,Ripplejaw,Tideglass Reef,Attacker,A transparent eel that tracks the uneven heartbeat of wounded prey.,Deals extra damage to targets below half health.,0.9,1.25,1.3,0.6
+prism-limpet,Prism Limpet,Tideglass Reef,Tank,A reef grazer whose faceted shell scatters light over its smaller companions.,"While above half health, absorbs part of the damage dealt to other allies.",1.7,0.7,0.85,1.4
+pulse-bell,Pulse Bell,Tideglass Reef,Healer,A floating jelly that pumps cool mist through the reef at low tide.,"The first time each ally falls below half health, it heals that ally.",1.15,0.95,0.75,1
+ribbon-glider,Ribbon Glider,Tideglass Reef,Support,A flat swimmer that guides the shoal with flashes from its twin tails.,"Whenever an ally is healed, that ally gains speed for one turn.",0.95,1.3,0.8,0.9
+treble-jack,Treble Jack,Copper Choir,Attacker,A spring-driven acrobat that leaps between the teeth of giant clock gears.,Hits harder when its speed is higher than the target's.,0.8,1.35,1.15,0.8
+walking-belfry,Walking Belfry,Copper Choir,Tank,A four-legged bell tower that rings when a blow dents its casing.,"Each time it takes a hit, the slowest ally gains turn meter.",1.4,0.8,0.9,1.6
+stitch-organ,Stitch Organ,Copper Choir,Healer,This little pipe organ spins fine repair wire from its lowest pipe.,"At the start of its turn, heals the ally with the lowest percentage of health.",1,0.9,0.8,1.3
+clickstep,Clickstep,Copper Choir,Support,A pocket metronome on stilts that sets the marching pace for the choir.,Other allies start the battle with a little turn meter.,0.9,1.2,0.85,1.1
+hookseed,Hookseed,Drift Orchard,Attacker,A spinning seed that snags passing creatures and rides them to new soil.,Deals extra damage when it attacks the same target on consecutive turns.,0.85,1.15,1.4,0.7
+ballast-pear,Ballast Pear,Drift Orchard,Tank,A stone-filled fruit that drops roots to anchor the orchard during storms.,Takes less damage from repeated hits by the same attacker until another attacker hits it.,1.9,0.65,0.95,1.2
+dew-cradle,Dew Cradle,Drift Orchard,Healer,A wandering bloom that collects rain in the folds of its petals.,"At the end of its turn, heals allies who have taken no damage since its last turn.",1.25,0.85,0.7,1.05
+tangle-kite,Tangle Kite,Drift Orchard,Support,"A broad leaf that sails above the canopy, trailing loops of sticky vine.","The first time each opponent hits it, that opponent loses turn meter.",1.05,1.1,0.9,0.95
