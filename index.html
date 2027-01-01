@@ -915,7 +915,7 @@ const GL_REQ_MAPS={
 
     "Biggs Darklighter": "JML R3",
 
-    "Rebel Y-wing": "JML S7"
+    "Rebel Y-wing": "JML S6"
 
   },
 
@@ -947,7 +947,7 @@ const GL_REQ_MAPS={
 
     "Emperor Palpatine": "SLKR R7",
 
-    "Finalizer": "SLKR S7"
+    "Finalizer": "SLKR S5"
 
   },
 
@@ -983,7 +983,7 @@ const GL_REQ_MAPS={
 
     "General Veers": "SEE R3",
 
-    "Imperial TIE Bomber": "SEE S7"
+    "Imperial TIE Bomber": "SEE S6"
 
   },
 
@@ -1015,7 +1015,7 @@ const GL_REQ_MAPS={
 
     "Veteran Smuggler Chewbacca": "Rey R3",
 
-    "Raddus": "Rey S7"
+    "Raddus": "Rey S5"
 
   },
 
@@ -1933,6 +1933,9 @@ removeJG("Darth Revan",["Bastila Shan"]);
 removeJG("Leviathan",["Darth Malgus"]);addJG("Leviathan",["Darth Revan"]);
 // Jedi Master Mace Windu: six units at R5, and Jocasta Nu isn't one of them
 removeJG("Jedi Master Mace Windu",["Jocasta Nu"]);
+// General Skywalker: swgoh.gg lists the 10 characters and Anakin's Eta-2 only.
+// Tier I asks for any Galactic Republic ships, not these named ones.
+removeJG("General Skywalker",["Negotiator","Endurance","Plo Koon's Jedi Starfighter","BTL-B Y-wing Starfighter","Ahsoka Tano's Jedi Starfighter","Rex's ARC-170","Jedi Consular's Starfighter"]);
 // R2-D2: any five Empire at 7★; the list had only three
 addJG("R2-D2",["Royal Guard","Range Trooper"]);
 // ── Journeys missing from the March 2026 build (swgoh.gg journey guides, read 1 Jan 2027) ──
@@ -5500,11 +5503,11 @@ function buildUnlockTargets(){
 
     "Jedi Knight Luke Skywalker":{"Commander Luke Skywalker":3,"Rebel Officer Leia Organa":3,"Captain Han Solo":3,"Chewbacca":3,"C-3PO":3,"Lando Calrissian":3,"Hermit Yoda":3,"Darth Vader":3,"Wampa":3},
 
-    "Leviathan":{"Darth Revan":9,"Darth Malak":9,"Sith Empire Trooper":7,"Sith Trooper":7,"Darth Maul":7,"HK-47":7,"Bastila Shan":7,"Sith Assassin":5,"50R-T":5},
+    "Leviathan":{"Fury-class Interceptor":"S4","Mark VI Interceptor":"S4","TIE Dagger":"S4","B-28 Extinction-class Bomber":"S4","Scimitar":"S4","Sith Fighter":"S4","Ebon Hawk":"S4","Darth Revan":9,"Darth Malak":9,"Sith Empire Trooper":7,"Sith Trooper":7,"Darth Maul":7,"HK-47":7,"Bastila Shan":7,"Sith Assassin":5,"50R-T":5},
 
-    "Profundity":{"Admiral Raddus":9,"Cassian Andor":8,"Dash Rendar":7,"Mon Mothma":5,"Bistan":5,"Jyn Erso":5,"Hera Syndulla":5},
+    "Profundity":{"Outrider":"S4","Cassian's U-wing":"S4","Bistan's U-wing":"S4","Wedge Antilles's X-wing":"S4","Biggs Darklighter's X-wing":"S4","Rebel Y-wing":"S4","Ghost":"S4","Admiral Raddus":9,"Cassian Andor":8,"Dash Rendar":7,"Mon Mothma":5,"Bistan":5,"Jyn Erso":5,"Hera Syndulla":5},
 
-    "Executor":{"Darth Vader":7,"Admiral Piett":8,"Boba Fett":8,"TIE Fighter Pilot":5,"Bossk":5,"IG-88":5,"Dengar":5},
+    "Executor":{"TIE Advanced x1":"S4","Razor Crest":"S5","Hound's Tooth":"S4","Slave I":"S4","IG-2000":"S4","Imperial TIE Fighter":"S4","Imperial TIE Bomber":"S4","Darth Vader":7,"Admiral Piett":8,"Boba Fett":8,"TIE Fighter Pilot":5,"Bossk":5,"IG-88":5,"Dengar":5},
 
     // Older journeys only need the squad at 7★ (no gear or relic floor)
     "CLS":{"Luke Skywalker (Farmboy)":"S7","Obi-Wan Kenobi (Old Ben)":"S7","Princess Leia":"S7","R2-D2":"S7","Stormtrooper Han":"S7"},
@@ -5529,6 +5532,8 @@ function buildUnlockTargets(){
   // Older journeys that only ask for the squad at 7★, with no gear or relic floor
   // (swgoh.gg journey guides, 1 Jan 2027). CLS, Rey JT and Darth Revan are listed above.
   const STAR_ONLY_JG=new Set(["Thrawn","Emperor Palp","Grand Master Yoda","R2-D2","BB-8","Padme Amidala","C-3PO JG","Chewbacca JG","JK Revan"]);
+  // Fleet journeys: swgoh.gg "Minimum to unlock" (1 Jan 2027) asks for the
+  // ships at 4 stars (Razor Crest 5); their Tier IV battles need them at 7.
   // Ship names - these require stars only, not relics
 
   const SHIP_NAMES = new Set([
@@ -5622,9 +5627,11 @@ function buildUnlockTargets(){
 
       if (isShip) {
 
-        label = 'S7'; // All ships require 7 stars
-
-        neededRelic = 7; // Ships: neededRelic represents stars, not relics
+        // Ships need stars only. An "S4"-style override sets the star floor
+        // (swgoh.gg "Minimum to unlock"); otherwise 7 stars.
+        const shipStars = (typeof rawOverride === 'string' && /^S\d$/.test(rawOverride)) ? parseInt(rawOverride.slice(1)) : 7;
+        label = 'S' + shipStars;
+        neededRelic = shipStars; // Ships: neededRelic represents stars, not relics
 
       } else if (overrideVal > 0) {
 
@@ -7434,10 +7441,11 @@ function roiSource(name,isShip){
 }
 // Rough farm length in weeks: shards to 7 stars at the source's weekly rate,
 // then about 0.4 weeks per gear level to G13 and a week per relic level.
-function roiCost(u,targetR,isShip,name){
+function roiCost(u,targetR,isShip,name,targetStars){
   const src=roiSource(name,isShip);
   const stars=u?u.stars:0;
-  const shards=SHARDS_TO_STAR[7]-SHARDS_TO_STAR[Math.min(7,stars)];
+  const goal=Math.min(7,Math.max(1,targetStars||7));
+  const shards=Math.max(0,SHARDS_TO_STAR[goal]-SHARDS_TO_STAR[Math.min(goal,stars)]);
   let starWeeks=0;
   if(shards>0)starWeeks=src.perWeek>0?shards/src.perWeek:26; // events only: no steady farm
   let w=starWeeks;
@@ -7483,7 +7491,7 @@ function roiCompute(){
     // Judge the unlock as a whole: its value spread over the farm time left for every
     // missing piece, so each piece scores the unlock's own return (value per week).
     const isShipReq=r=>!!(r.isShip||r.starsOnly);
-    const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name).weeks));
+    const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name,isShipReq(r)?(r.neededRelic||7):7).weeks));
     // Pieces can be farmed side by side (shards), but relic materials are shared, so the
     // whole unlock takes about the longest piece plus a third of the rest.
     const wMax=Math.max(...weeks);
@@ -7494,7 +7502,7 @@ function roiCompute(){
     const uname=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'');
     const label=uname+(t.type==='gl'?' (Galactic Legend)':' (journey)');
     unlocks.push({name:uname,gl:t.type==='gl',pct:g.pct,T,value:base,score:base/(2+T),gac:gacLead[rk]||null,
-      missing:unmet.map((r,i)=>({name:r.name,unit:roiUnit(r.name,idx),target:isShipReq(r)?'7★':(r.neededRelic>0?'R'+r.neededRelic:'G12'),weeks:weeks[i]})).sort((a,b)=>b.weeks-a.weeks)});
+      missing:unmet.map((r,i)=>({name:r.name,unit:roiUnit(r.name,idx),target:isShipReq(r)?(r.neededRelic||7)+'★':(r.neededRelic>0?'R'+r.neededRelic:'G12'),weeks:weeks[i]})).sort((a,b)=>b.weeks-a.weeks)});
     unmet.forEach((r,i)=>{
       const c=get(r.name);
       if(isShipReq(r))c.isShip=!!r.isShip;
