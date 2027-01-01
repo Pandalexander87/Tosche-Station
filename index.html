@@ -195,7 +195,7 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 #panel-scoring{display:none;}
 #panel-roster{display:block;padding:16px;}
 #panel-guide{display:none;padding:0;}
-#panel-roi{display:none;padding:16px;}
+#panel-roi,#panel-invest{display:none;padding:16px;}
 .rp-sync{display:block;margin-top:4px;font-size:12px;color:#8aa}
 .rp-sync-old{color:#f5c842}
 .roi-stage{margin-top:6px;color:#8aa;font-size:12px}
@@ -221,7 +221,17 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .roi-tag{font-size:10px;font-weight:600;color:#8aa;border:1px solid #1e2a36;border-radius:8px;padding:0 6px;margin-left:4px}
 .roi-how{margin-top:14px;color:#8a96a3;font-size:12px;line-height:1.5}
 .roi-how summary{cursor:pointer;color:#cfd6dd}
-@media(max-width:600px){#panel-roi{padding:10px}.roi-card{padding:8px 10px}}
+#inv-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#inv-list[hidden]{display:none}
+.inv-bar{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;align-items:center}
+.inv-bar .roi-sort{flex-wrap:wrap}
+.inv-bar select,.inv-shards input{background:#0b1118;border:1px solid #2a3a4a;border-radius:6px;color:#cfd6dd;padding:4px 6px;font-size:12px}
+.inv-bar select{max-width:100%}
+.inv-shards{display:block;margin-top:8px;font-size:12px;color:#8a96a3}
+.inv-shards input{width:64px;margin:0 4px}
+.inv-note{padding:8px 12px;background:#2a230f;border:1px solid #4a3d15;border-radius:8px;color:#f5c842;font-size:12px;line-height:1.5}
+.inv-note a{color:#fff}
+@media(max-width:600px){#panel-roi,#panel-invest{padding:10px}.roi-card{padding:8px 10px}.inv-bar select,.inv-shards input{font-size:16px}}
 
 
 /* ═══════ PLAYER GUIDE TAB ═══════ */
@@ -550,7 +560,7 @@ padding:10px 16px;text-align:center;min-width:90px;}
 /* ─── phones ─── */
 @media(max-width:600px){
   .tab-nav{padding:0;}
-  .tab-btn{flex:1;padding:12px 8px;font-size:12px;letter-spacing:0;}
+  .tab-btn{flex:1;padding:10px 4px;font-size:11px;letter-spacing:0;white-space:normal;line-height:1.35;}
   #panel-roster{padding:10px;}
   .rp-hero{padding:16px;gap:14px;}
   .rp-hero-text{min-width:0;}
@@ -592,6 +602,7 @@ padding:10px 16px;text-align:center;min-width:90px;}
   <button class="tab-btn on" id="tbtn-roster" onclick="switchTab('roster')">🔭 Roster Planner</button>
   <button class="tab-btn" id="tbtn-guide" onclick="switchTab('guide')">📖 Player Guide</button>
   <button class="tab-btn" id="tbtn-roi" onclick="switchTab('roi')">🎯 Next Farm</button>
+  <button class="tab-btn" id="tbtn-invest" onclick="switchTab('invest')">💎 Invest</button>
 
 </div>
 
@@ -4647,7 +4658,7 @@ render();
 
 function switchTab(tab) {
 
-  ['scoring','roster','guide','roi'].forEach(t => {
+  ['scoring','roster','guide','roi','invest'].forEach(t => {
 
     const p = document.getElementById('panel-'+t);
 
@@ -4660,6 +4671,8 @@ function switchTab(tab) {
   });
 
   if(tab==='roi' && typeof roi_render==='function') roi_render();
+
+  if(tab==='invest' && typeof inv_render==='function') inv_render();
 
 }
 
@@ -6049,6 +6062,17 @@ function rpSyncNote(iso){
   return`<span class="rp-sync rp-sync-old">⚠ swgoh.gg last synced your profile on ${when}, ${days} days ago, so recent stars, gear and new units won't show. Sync your profile on swgoh.gg, then press Fetch Roster.</span>`;
 }
 
+// Which zetas a unit is missing (mz: names) and all its omicrons (om: [ability id, name, applied]).
+// Left out when the source sent no ability data, so the Invest tab can say it doesn't know.
+function rosterKit(u){
+  const ab=u.data?.ability_data||u.ability_data;
+  if(!Array.isArray(ab))return{};
+  return{
+    mz:ab.filter(a=>a.is_zeta&&!a.has_zeta_learned).map(a=>String(a.name||'')),
+    om:ab.filter(a=>a.is_omicron).map(a=>[String(a.id||'').toLowerCase(),String(a.name||''),a.has_omicron_learned?1:0]),
+  };
+}
+
 function processRoster(data, allyCode, sourceLabel){
 
   rp_roster={};
@@ -6069,7 +6093,7 @@ function processRoster(data, allyCode, sourceLabel){
 
     const isGL=u.data?.is_galactic_legend??u.is_galactic_legend??false;
 
-    rp_roster[id]={relic:apiRelicToGame(rt),gear:gl,stars:st,isGL:isGL,name:u.data?.name||u.name||''};
+    rp_roster[id]={relic:apiRelicToGame(rt),gear:gl,stars:st,isGL:isGL,name:u.data?.name||u.name||'',...rosterKit(u)};
 
   }
 
@@ -6904,6 +6928,30 @@ else rp_init();
 </div>
 
 
+<!-- ═══════════════════════════════════════════════════════════
+     INVEST TAB
+════════════════════════════════════════════════════════════ -->
+<div id="panel-invest">
+  <div class="rp-hero">
+    <div class="rp-hero-text">
+      <h2>💎 Invest</h2>
+      <p>Where your next zetas, omicrons, relics and Conquest runs do the most, from your roster. Finishing a unit you own can beat chasing one that's far off.</p>
+      <div class="roi-stage" id="inv-stage"></div>
+    </div>
+  </div>
+  <div id="inv-controls"></div>
+  <div id="inv-list"></div>
+  <details class="roi-how">
+    <summary>How this is worked out</summary>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes, on a similar scale to Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. Omicrons that only work in Territory War or Territory Battles don't count unless the unit has no Grand Arena omicron.</p>
+    <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
+    <p><b>Shards:</b> swgoh.gg only lists units you've unlocked, so it can't show how many shards you have towards a locked one. Type yours in and it's saved on this device.</p>
+    <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
+    <p id="inv-data-note"></p>
+  </details>
+</div>
+
+
 <script>
 const PG_PHASES = {
   beginner: {
@@ -7553,12 +7601,13 @@ function roiRelicWeeks(from,to){
 // Rough farm length in weeks: shards to 7 stars at the source's weekly rate,
 // then about 0.4 weeks per gear level to G13 (or the gear the unlock needs), then RELIC_WEEKS for the relic levels.
 function roiCost(u,targetR,isShip,name,targetStars,targetGear){
-  const src=roiSource(name,isShip);
+  const cq=cqUnit(name);
+  const src=cq?{label:cqSourceLabel(cq),perWeek:0,confirmed:true}:roiSource(name,isShip);
   const stars=u?u.stars:0;
   const goal=Math.min(7,Math.max(1,targetStars||7));
   const shards=Math.max(0,SHARDS_TO_STAR[goal]-SHARDS_TO_STAR[Math.min(goal,stars)]);
   let starWeeks=0;
-  if(shards>0)starWeeks=src.perWeek>0?shards/src.perWeek:26; // events only: no steady farm
+  if(shards>0)starWeeks=cq?cqEstimate(cq,cqShardsHeld(cq,u),SHARDS_TO_STAR[goal]).weeks:src.perWeek>0?shards/src.perWeek:26; // events only: no steady farm
   let w=starWeeks;
   if(!isShip){
     const gear=u?(u.relic>0?13:u.gear):1;
@@ -7822,6 +7871,231 @@ function roi_render(){
       <div class="roi-score" title="Value per farm step">${c.score.toFixed(1)}</div>
     </div>`;
   }).join('')+(list.length>10?`<button class="roi-more" onclick="window.roi_showAll=!window.roi_showAll;roi_render()">${window.roi_showAll?'Show top 10':'Show top 30'}</button>`:'');
+}
+
+// ════════════════════════════════════════════════════════════
+// INVEST TAB
+// Ranks finishing units the player owns (zetas, omicrons, R7) against Conquest
+// units they haven't unlocked. Reuses Next Farm's GAC squads and weeks estimates.
+// ════════════════════════════════════════════════════════════
+
+// Conquest reward units, newest first: [name, base id, first Conquest starts, shards to unlock].
+// Dates: swgoh.gg/conquest. Shards: the game's own data (swgoh-utils/gamedata 0.41.1), read 2 Jan 2027.
+// Add a row when a new unit debuts (every 12 weeks).
+const CONQUEST_UNITS=[
+ ["Bib Fortuna","BIBFORTUNA","2026-12-21",330],
+ ["Embo & Keibu","EMBOANDKEIBU","2026-09-28",330],
+ ["Leia (Jedi Training)","LEIAJEDITRAINING","2026-07-06",330],
+ ["Cobb Vanth","COBBVANTH","2026-04-13",330],
+ ["Satele Shan","SATELESHAN","2026-01-19",330],
+ ["The Stranger","STRANGER","2025-10-27",330],
+ ["Maz Kanata","MAZKANATA","2025-08-04",330],
+ ["SM-33","SM33","2025-05-12",330],
+ ["Jocasta Nu","JOCASTANU","2025-02-17",330],
+ ["Rey (Dark Side Vision)","DARKREY","2024-11-25",330],
+ ["Ezra Bridger (Exile)","EZRAEXILE","2024-09-02",330],
+ ["Luthen Rael","LUTHENRAEL","2024-06-10",330],
+ ["Queen Amidala","QUEENAMIDALA","2024-03-18",330],
+ ["Darth Bane","DARTHBANE","2023-12-27",330],
+ ["Dark Trooper Moff Gideon","MOFFGIDEONS3","2023-10-02",330],
+ ["Taron Malicos","TARONMALICOS","2023-07-10",330],
+ ["Fury-class Interceptor","FURYCLASSINTERCEPTOR","2023-04-17",330],
+ ["Admiral Trench","TRENCH","2023-01-23",330],
+ ["Scythe","SCYTHE","2022-10-31",330],
+ ["Ben Solo","BENSOLO","2022-08-08",330],
+ ["Darth Malgus","DARTHMALGUS","2022-05-04",330],
+ ["TIE/IN Interceptor Prototype","TIEINTERCEPTOR","2022-02-07",145],
+ ["Boba Fett, Scion of Jango","BOBAFETTSCION","2021-11-01",330],
+ ["Maul","MAULS7","2021-08-30",330],
+ ["Commander Ahsoka Tano","COMMANDERAHSOKA","2021-05-21",330],
+ ["Razor Crest","RAZORCREST","2021-03-01",145],
+].map(([name,id,start,need])=>({name,id,start:Date.parse(start+'T00:00:00Z'),need}));
+// Newest unit confirmed in the Proving Grounds list in the game data.
+const CQ_PG_CONFIRMED=Date.parse('2025-08-04T00:00:00Z');
+// A known Conquest start; they run for 2 weeks, every 4 weeks.
+const CQ_ANCHOR=Date.parse('2026-12-21T00:00:00Z');
+const CQ_DAY=864e5,CQ_CYCLE=28*CQ_DAY,CQ_LENGTH=14*CQ_DAY;
+const CQ_SCAVENGER=20,CQ_PROVING=20;
+// Reward crates: [label, main unit shards, second unit shards].
+const CQ_CRATES=[
+ ["Hard, crate 7 (red)",90,30],["Hard, crate 6",65,25],["Hard, crate 5",50,25],["Hard, crate 4",40,20],
+ ["Hard, crate 3",35,20],["Hard, crate 2",30,15],["Hard, crate 1",25,15],["Normal, crate 7",25,15],
+];
+const CQ_CRATE_KEY='tosche_cq_crate',CQ_SHARDS_KEY='tosche_cq_shards';
+
+const cqUnit=name=>CONQUEST_UNITS.find(c=>roiNorm(c.name)===roiNorm(name))||null;
+function cqCrate(){
+  let i=0;
+  try{i=parseInt(localStorage.getItem(CQ_CRATE_KEY),10)||0;}catch(e){}
+  return CQ_CRATES[i]?i:0;
+}
+function cqReadShards(){
+  try{return JSON.parse(localStorage.getItem(CQ_SHARDS_KEY))||{};}catch(e){return{};}
+}
+// Typed-in shards are kept per ally code, so two accounts on one device don't mix.
+const cqAccount=()=>(getCachedRoster()||{}).allyCode||'none';
+function cqShardsHeld(c,u){
+  if(u)return SHARDS_TO_STAR[Math.min(7,u.stars)]||0;
+  return (cqReadShards()[cqAccount()]||{})[c.id]||0;
+}
+// 'main' | 'second' | 'proving' | 'away' for the Conquest that starts at runStart.
+function cqPhase(c,runStart){
+  const k=Math.round((runStart-c.start)/CQ_CYCLE);
+  return k<3?'main':k<6?'second':k>=13?'proving':'away';
+}
+function cqCurrentRun(now){
+  // The run on now, or the next one if none is on.
+  return CQ_ANCHOR+Math.ceil((now-CQ_ANCHOR-CQ_LENGTH)/CQ_CYCLE)*CQ_CYCLE;
+}
+function cqSourceLabel(c){
+  return{main:'Conquest',second:'Conquest (second reward)',proving:'Proving Grounds',away:'Proving Grounds later'}[cqPhase(c,cqCurrentRun(Date.now()))];
+}
+// Plays future Conquests forward until the shards are there. Rewards count when a run ends.
+function cqEstimate(c,have,need,now=Date.now()){
+  const [,mainShards,secondShards]=CQ_CRATES[cqCrate()];
+  let run=cqCurrentRun(now),runs=0;
+  while(have<need){
+    const ph=cqPhase(c,run);
+    const gain=ph==='main'?mainShards+CQ_SCAVENGER:ph==='second'?secondShards:ph==='proving'?CQ_PROVING:0;
+    if(gain){have+=gain;runs++;}
+    if(have<need)run+=CQ_CYCLE;
+  }
+  return{runs,weeks:runs?Math.max(0,(run+CQ_LENGTH-now)/(7*CQ_DAY)):0};
+}
+
+// Omicrons that work in Grand Arena (any, 3v3 or 5v5), by ability id, from the same game data.
+const GAC_OMICRONS=new Set('basicskill_jocastanu|basicskill_luthenrael|leaderskill_admiralackbar|leaderskill_admiralraddus|leaderskill_baylanskoll|leaderskill_cassianundercover|leaderskill_cerejunda|leaderskill_chiefchirpa|leaderskill_cobbvanth|leaderskill_darthjarjar|leaderskill_darthmalgus|leaderskill_dashrendar|leaderskill_doctoraphra|leaderskill_emboandkeibu|leaderskill_grandmofftarkin|leaderskill_idenversioempire|leaderskill_inquisitorbarriss|leaderskill_majorpartagaz|leaderskill_mandalorbokatan|leaderskill_mazkanata|leaderskill_omegas3|leaderskill_queenamidala|leaderskill_quigonjinn|leaderskill_remnantsnowcommander|leaderskill_sateleshan|leaderskill_sawgerrera|leaderskill_stormtrooperluke|leaderskill_stranger|leaderskill_thirdsister|leaderskill_tuskenchieftain|specialskill_baylanskoll02|specialskill_bensolo01|specialskill_bibfortuna01|specialskill_cassianundercover02|specialskill_darkrey02|specialskill_darthbane01|specialskill_darthbane02|specialskill_darthjarjar02|specialskill_darthmalgus01|specialskill_doctoraphra02|specialskill_ezraexile01|specialskill_ezraexile02|specialskill_jarjarbinks01|specialskill_jocastanu01|specialskill_jynersoundercover01|specialskill_leiajeditraining02|specialskill_luminaraunduli02|specialskill_luthenrael01|specialskill_mandalorbokatan02|specialskill_mazkanata02|specialskill_morganelsbeth02|specialskill_queenamidala01|specialskill_raccoon01|specialskill_raccoon02|specialskill_sateleshan02|specialskill_starkiller01|specialskill_starkiller02|specialskill_stranger01|specialskill_taronmalicos02|specialskill_thirdsister02|specialskill_triplezero01|specialskill_vaderduelsend02|uniqueskill_adelphiranger01|uniqueskill_asajjdarkdisciple01|uniqueskill_asajventress01|uniqueskill_b1mercdroid02|uniqueskill_bailorgana01|uniqueskill_baylanskoll01|uniqueskill_bensolo01|uniqueskill_bensolo02|uniqueskill_bibfortuna01|uniqueskill_bibfortuna02|uniqueskill_bishop01|uniqueskill_bt101|uniqueskill_captaindrogan01|uniqueskill_captainrex01|uniqueskill_captainsilvo01|uniqueskill_cassianundercover01|uniqueskill_crosshairs301|uniqueskill_darkrey01|uniqueskill_darkrey02|uniqueskill_darthbane01|uniqueskill_darthjarjar01|uniqueskill_darthmalgus01|uniqueskill_darthtalon02|uniqueskill_darthtraya01|uniqueskill_dedrameero01|uniqueskill_directorkrennic01|uniqueskill_doctoraphra01|uniqueskill_ezraexile01|uniqueskill_firstordertiepilot01|uniqueskill_gopherants01|uniqueskill_hondo01|uniqueskill_jarjarbinks01|uniqueskill_jarjarbinks02|uniqueskill_jocastanu01|uniqueskill_jynersoundercover01|uniqueskill_jynersoundercover02|uniqueskill_kleya01|uniqueskill_krrsantan01|uniqueskill_leiajeditraining01|uniqueskill_leiajeditraining02|uniqueskill_lukestarkiller01|uniqueskill_luthenrael01|uniqueskill_mandalorbokatan01|uniqueskill_marajadeskywalker01|uniqueskill_mazkanata01|uniqueskill_merrin01|uniqueskill_moroff01|uniqueskill_nighttrooper01|uniqueskill_operative01|uniqueskill_princessleia01|uniqueskill_queenamidala01|uniqueskill_raccoon01|uniqueskill_rangerzeb01|uniqueskill_rosetico01|uniqueskill_sateleshan01|uniqueskill_savageopress01|uniqueskill_scorch01|uniqueskill_stap01|uniqueskill_starkiller02|uniqueskill_stormtrooperconcept01|uniqueskill_stranger01|uniqueskill_taronmalicos01|uniqueskill_taronmalicos02|uniqueskill_thirdsister01|uniqueskill_tuskenraider01|uniqueskill_vaderduelsend01|uniqueskill_vanguardtempleguard01|uniqueskill_wampa02|uniqueskill_yodachewbacca01|uniqueskill_zaalbar02|uniqueskill_zamwesell01|uniqueskill_zoriibliss_v201'.split('|'));
+// Materials, in weeks. An omicron and a zeta each cost 20. Forum posts put income at very
+// roughly 27 to 39 omicron and 80 zeta materials a month.
+const INV_OMICRON_WEEKS=3,INV_ZETA_WEEKS=1;
+const INV_META_MAX=Math.max(...Object.values(META_WEIGHTS));
+
+// How much a unit matters in Grand Arena, 0 to 1, and its most used squad.
+function invGacTable(){
+  const t={};
+  GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
+    const list=units.split('|');
+    list.forEach(n=>{
+      const e=t[roiNorm(n)]||(t[roiNorm(n)]={name:n,raw:0,best:null});
+      e.raw+=seen*(0.5+hold/100);
+      if(!e.best||seen>e.best.seen)e.best={leader:list[0],seen,hold};
+    });
+  });
+  const max=Math.max(...Object.values(t).map(e=>e.raw));
+  Object.values(t).forEach(e=>{e.g=e.raw/max;});
+  Object.entries(META_WEIGHTS).forEach(([n,w])=>{
+    if(w<=0)return; // 0 means swgoh.gg had no figures yet, not that the unit is bad
+    const e=t[roiNorm(n)]||(t[roiNorm(n)]={name:n,g:0,best:null});
+    e.meta=w;e.g=Math.max(e.g,w/INV_META_MAX);
+  });
+  return t;
+}
+
+function invCompute(){
+  const idx=roiRosterIndex(),W=ROI_STAGE_W[roiStage()],gac=invGacTable();
+  const items=[],done=[];
+  let kitUnknown=false;
+  const gacReason=(e,name,tw)=>{
+    if(e&&e.best){
+      if(roiNorm(e.best.leader)===roiNorm(name))return `Leads a team seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%`;
+      const own=roiUnit(e.best.leader,idx);
+      return `Used in the ${e.best.leader} team, seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%${own?'':` (you don't have ${e.best.leader} yet)`}`;
+    }
+    if(e&&e.meta)return `Players widely invest in it for Grand Arena (adoption score ${e.meta.toFixed(1)} of ${INV_META_MAX.toFixed(1)})`;
+    if(tw)return 'Its omicrons are for Territory War or Battles, not Grand Arena, so it ranks lower here';
+    return 'No Grand Arena figures for it yet, so its worth is a cautious guess';
+  };
+
+  // 1. Conquest units not unlocked yet.
+  CONQUEST_UNITS.forEach(c=>{
+    if(rp_roster[c.id])return;
+    const have=cqShardsHeld(c,null),est=cqEstimate(c,have,c.need);
+    const e=gac[roiNorm(c.name)],g=e?e.g:0.25;
+    const run=cqCurrentRun(Date.now()),phase=cqPhase(c,run);
+    const last=(n)=>new Date(c.start+(n-1)*CQ_CYCLE+CQ_LENGTH).toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
+    const where=phase==='main'?`Main Conquest reward until about ${last(3)}. After that it gets much slower`
+      :phase==='second'?`Second Conquest reward until about ${last(6)}, then not available until Proving Grounds`
+      :phase==='proving'?(c.start<=CQ_PG_CONFIRMED?'In Proving Grounds: about 20 shards every 4 weeks':'Due in Proving Grounds about now, but not confirmed in the game data yet')
+      :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
+    items.push({name:c.name,id:c.id,kind:'locked',cq:true,have,need:c.need,runs:est.runs,weeks:est.weeks,
+      score:(20*W.unlock+20*g*W.gac)/(2+est.weeks),why:[gacReason(e,c.name),where]});
+  });
+
+  // 2. Units they own that matter in Grand Arena, plus every Conquest character.
+  const names=new Map();
+  CONQUEST_UNITS.forEach(c=>{if(rp_roster[c.id])names.set(c.id,c.name);});
+  Object.values(gac).forEach(e=>{
+    const id=idx[roiNorm(e.name)];
+    if(id&&!names.has(id))names.set(id,e.name);
+  });
+  names.forEach((name,id)=>{
+    const u=rp_roster[id],cq=CONQUEST_UNITS.find(c=>c.id===id);
+    if(u.stars<7||u.gear<1||(cq&&/^(SCYTHE|FURYCLASSINTERCEPTOR|TIEINTERCEPTOR|RAZORCREST)$/.test(id)))return;
+    const e=gac[roiNorm(name)],g=e?e.g:0.25;
+    const build=roiCost(u,7,false,name).weeks;
+    const known=Array.isArray(u.om);
+    if(!known)kitUnknown=true;
+    const zetas=known?u.mz:[];
+    const all=known?u.om:[];
+    const hasGac=all.some(o=>GAC_OMICRONS.has(o[0]));
+    const omis=all.filter(o=>!o[2]&&(!hasGac||GAC_OMICRONS.has(o[0])));
+    if(build<=0&&!zetas.length&&!omis.length){if(cq&&known)done.push(u.name||name);return;}
+    const share=Math.min(1,(build>0?0.25+0.25*Math.min(1,build/7):0)+zetas.length*0.15+omis.length*(hasGac?0.3:0.12));
+    const weeks=build+zetas.length*INV_ZETA_WEEKS+omis.length*INV_OMICRON_WEEKS;
+    const todo=[];
+    const list=a=>a.length?` (${a.join(', ')})`:'';
+    if(build>0)todo.push(`${roiState(u)} → R7`);
+    if(zetas.length)todo.push(`${zetas.length} zeta${zetas.length>1?'s':''}${list(zetas)}`);
+    if(omis.length)todo.push(`${omis.length} ${hasGac?'Grand Arena ':'Territory War or Battle '}omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
+    items.push({name:u.name||name,id,kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
+      score:(10+20*g)*W.gac*share/(2+weeks),why:['Still to do: '+todo.join(', '),gacReason(e,name,all.length>0&&!hasGac)]});
+  });
+  items.sort((a,b)=>b.score-a.score);
+  return{items,done,kitUnknown};
+}
+
+const INV_FILTERS={all:['Everything',()=>true],cq:['Conquest units',x=>x.cq],kit:['Zetas and omicrons',x=>x.kit],relic:['Push to R7',x=>x.relic]};
+function inv_setFilter(f){window.inv_filter=f;window.inv_all=false;inv_render();}
+function inv_setCrate(i){try{localStorage.setItem(CQ_CRATE_KEY,i);}catch(e){}inv_render();}
+function inv_setShards(id,v){
+  const c=CONQUEST_UNITS.find(x=>x.id===id);if(!c)return;
+  const all=cqReadShards(),acc=cqAccount();
+  (all[acc]=all[acc]||{})[id]=Math.max(0,Math.min(c.need,parseInt(v,10)||0));
+  try{localStorage.setItem(CQ_SHARDS_KEY,JSON.stringify(all));}catch(e){}
+  inv_render();
+}
+
+function inv_render(){
+  const box=document.getElementById('inv-list'),bar=document.getElementById('inv-controls');
+  if(!box||!bar)return;
+  document.getElementById('inv-data-note').textContent=`Grand Arena squads: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, read ${GAC_SQUADS.read}. This part is a saved copy, not live.`;
+  if(!Object.keys(rp_roster).length){
+    bar.innerHTML='';document.getElementById('inv-stage').textContent='';
+    box.innerHTML=`<div class="roi-empty">Fetch your roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab first, then come back here.</div>`;
+    return;
+  }
+  const {items,done,kitUnknown}=invCompute(),f=INV_FILTERS[window.inv_filter]?window.inv_filter:'all',cr=cqCrate();
+  document.getElementById('inv-stage').textContent=`Weighted for a ${PG_PHASES[roiStage()].label.toLowerCase()} account.`;
+  bar.innerHTML=`<div class="inv-bar">
+    <div class="roi-sort">Show: ${Object.entries(INV_FILTERS).map(([k,[l]])=>`<button class="${k===f?'on':''}" onclick="inv_setFilter('${k}')">${l}</button>`).join('')}</div>
+    <label class="roi-sort">Your usual Conquest crate: <select onchange="inv_setCrate(this.value)">${CQ_CRATES.map(([l],i)=>`<option value="${i}"${i===cr?' selected':''}>${l}</option>`).join('')}</select></label>
+  </div>`;
+  const list=items.filter(INV_FILTERS[f][1]);
+  const shown=window.inv_all?list:list.slice(0,10);
+  const wk=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
+  box.innerHTML=(kitUnknown?`<div class="inv-note">Your saved roster has no zeta or omicron details, so those are left out. Press Fetch Roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab to add them.</div>`:'')+
+    (shown.length?shown.map((x,i)=>`<div class="roi-card">
+      <div class="roi-rank">${i+1}</div>
+      <div class="roi-main">
+        <div class="roi-name">${escHtml(x.name)}${x.cq?' <span class="roi-tag">Conquest</span>':''}</div>
+        <div class="roi-meta">${x.kind==='locked'?`Not unlocked · ${x.have}/${x.need} shards · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${x.weeks>0?wk(x.weeks)+' left':'ready to unlock'}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}</div>
+        <ul class="roi-why">${x.why.map(w=>`<li>${escHtml(w)}</li>`).join('')}</ul>
+        ${x.kind==='locked'?`<label class="inv-shards">Shards you have: <input type="number" inputmode="numeric" min="0" max="${x.need}" value="${x.have}" onchange="inv_setShards('${x.id}',this.value)"> of ${x.need}</label>`:''}
+      </div>
+      <div class="roi-score" title="Worth per week of work">${x.score.toFixed(1)}</div>
+    </div>`).join(''):'<div class="roi-empty">Nothing left to do here.</div>')+
+    (list.length>10?`<button class="roi-more" onclick="window.inv_all=!window.inv_all;inv_render()">${window.inv_all?'Show top 10':'Show all '+list.length}</button>`:'')+
+    (done.length&&f!=='relic'&&f!=='kit'?`<p class="roi-sub">Conquest units already finished: ${escHtml(done.join(', '))}.</p>`:'');
 }
 </script>
 
