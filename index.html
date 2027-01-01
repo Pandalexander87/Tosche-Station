@@ -7631,7 +7631,7 @@ function roiCompute(){
     }
     if(c._syn)Object.entries(c._syn).forEach(([l,e])=>c.reasons.push({v:e.v,t:e.leaderBuilt
       ?`Joins your ${l} team, a top GAC defense (seen ${roiFmt(e.seen)} times, holds up to ${e.hold}%)`
-      :`Fills out your ${l} team, ${e.nBuilt} of 5 already built (a top GAC defense, seen ${roiFmt(e.seen)} times)`}));
+      :(roiNorm(l)===roiNorm(c.name)?`Leads your ${l} team, ${e.nBuilt} of 5 already built`:`Fills out your ${l} team, ${e.nBuilt} of 5 already built`)+` (a top GAC defense, seen ${roiFmt(e.seen)} times)`}));
   });
   // Zeta/omicron adoption on swgoh.gg (how many players actually apply them).
   Object.values(cand).forEach(c=>{
