@@ -6803,7 +6803,7 @@ else rp_init();
   <div id="roi-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length in weeks: the shards still needed for 7 stars at the rate their source gives (nodes are limited by energy, stores like the Guild or Guild Events store by weekly currency), plus gear to G13 and relics to the level it needs. Quick wins rise and long farms need a big payoff. Unlocks in reach works the same way for whole Galactic Legends and journeys: each is worth a base amount plus how strong the unit it gives you is in GAC, divided by the weeks left for its slowest pieces. Week counts are rough free-to-play estimates.</p>
+    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length in weeks: the shards still needed for 7 stars at the rate their source gives (nodes are limited by energy, stores like the Guild or Guild Events store by weekly currency), plus gear to G13 and relics to the level it needs (higher relics take longer: R8 to R9 counts for about nine times R0 to R1). Quick wins rise and long farms need a big payoff. Unlocks in reach works the same way for whole Galactic Legends and journeys: each is worth a base amount plus how strong the unit it gives you is in GAC, divided by the weeks left for its slowest pieces. Week counts are rough free-to-play estimates.</p>
     <p id="roi-data-note"></p>
   </details>
 </div>
@@ -7445,8 +7445,18 @@ function roiSource(name,isShip){
   if(isShip&&ROI_CAPITALS.has(roiNorm(name)))return{...ROI_SOURCE_RATE.get,confirmed:false};
   return{...(isShip?ROI_SOURCE_RATE.fleetnode:ROI_SOURCE_RATE.hard),confirmed:false};
 }
+// Weeks to take a G13 unit from R0 to each relic level (index = relic level).
+// Shape: scavenger points of the scrap each level needs (Kidori's Scavenger Guide on
+// swgoh.wiki, read 1 Jan 2027): R1 1,400 up to R7 6,450, R8 9,550, R9 12,150.
+// Scale: R0 to R7 stays at 7 weeks. R10 isn't in that guide, so it is a guess that
+// carries the trend on. Signal data and credits aren't counted.
+const RELIC_WEEKS=[0,0.3,1.0,1.8,2.9,4.1,5.5,7.0,9.2,12.0,15.6];
+function roiRelicWeeks(from,to){
+  const at=r=>RELIC_WEEKS[Math.min(RELIC_WEEKS.length-1,Math.max(0,r||0))];
+  return Math.max(0,at(to)-at(from));
+}
 // Rough farm length in weeks: shards to 7 stars at the source's weekly rate,
-// then about 0.4 weeks per gear level to G13 and a week per relic level.
+// then about 0.4 weeks per gear level to G13, then RELIC_WEEKS for the relic levels.
 function roiCost(u,targetR,isShip,name,targetStars){
   const src=roiSource(name,isShip);
   const stars=u?u.stars:0;
@@ -7458,7 +7468,7 @@ function roiCost(u,targetR,isShip,name,targetStars){
   if(!isShip){
     const gear=u?(u.relic>0?13:u.gear):1;
     w+=Math.max(0,13-gear)*0.4;
-    w+=Math.max(0,targetR-(u?u.relic:0));
+    w+=roiRelicWeeks(u?u.relic:0,targetR);
   }
   return{weeks:w,starWeeks,src,shards};
 }
