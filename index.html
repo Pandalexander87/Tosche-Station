@@ -7567,15 +7567,24 @@ function roiCompute(){
     const g=computeGap(t);
     if(g.pct>=100)return;
     const unmet=g.reqs.filter(r=>!r.met);
-    const base=(t.type==='gl'?12:7)*(0.4+0.6*g.pct/100)*W.unlock;
+    // Judge the unlock as a whole: its value spread over the farm time left for every
+    // missing piece, so each piece scores the unlock's own return (value per week).
+    const isShipReq=r=>!!(r.isShip||r.starsOnly);
+    const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name).weeks));
+    // Pieces can be farmed side by side (shards), but relic materials are shared, so the
+    // whole unlock takes about the longest piece plus a third of the rest.
+    const wMax=Math.max(...weeks);
+    const T=wMax+0.33*(weeks.reduce((a,x)=>a+x,0)-wMax);
+    const base=(t.type==='gl'?40:20)*W.unlock;
     const label=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'')+(t.type==='gl'?' (Galactic Legend)':' (journey)');
-    unmet.forEach(r=>{
+    unmet.forEach((r,i)=>{
       const c=get(r.name);
-      if(r.isShip||r.starsOnly)c.isShip=!!r.isShip;
-      c.targetR=Math.max(c.targetR,r.neededRelic||0);
+      if(isShipReq(r))c.isShip=!!r.isShip;
+      c.targetR=Math.max(c.targetR,isShipReq(r)?0:(r.neededRelic||0));
       const last=unmet.length===1;
-      add(c,'unlock',last?base*1.5:base,null,t.type==='gl'?'GL':'Journey');
-      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base,gl:t.type==='gl'});
+      const v=base*(2+weeks[i])/(2+T);
+      add(c,'unlock',v,null,t.type==='gl'?'GL':'Journey');
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v,gl:t.type==='gl',T,n:unmet.length});
     });
   });
 
@@ -7625,7 +7634,8 @@ function roiCompute(){
       const u=c._unl.sort((a,b)=>b.v-a.v);const last=u.find(x=>x.last);
       const top=last||u[0];
       const verb=top.gl?'Needed for':'Leads to';
-      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`${verb} ${top.label}, which you're ${top.pct}% of the way to`:`${verb} ${top.label}`);
+      const wk=Math.max(1,Math.round(top.T));
+      let t=last?`Last piece you need for ${top.label}`:`${verb} ${top.label}: ${top.n} pieces left, roughly ${wk} weeks for the whole unlock${top.pct>0?` (${top.pct}% done)`:''}`;
       if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
       c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
     }
