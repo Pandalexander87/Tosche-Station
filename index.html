@@ -6943,9 +6943,9 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes, on a similar scale to Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. Omicrons that only work in Territory War or Territory Battles don't count unless the unit has no Grand Arena omicron.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes, on a similar scale to Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
-    <p><b>Shards:</b> swgoh.gg only lists units you've unlocked, so it can't show how many shards you have towards a locked one. Type yours in and it's saved on this device.</p>
+    <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
     <p id="inv-data-note"></p>
   </details>
@@ -7968,6 +7968,9 @@ const GAC_OMICRONS=new Set('basicskill_jocastanu|basicskill_luthenrael|leaderski
 // Materials, in weeks. An omicron and a zeta each cost 20. Forum posts put income at very
 // roughly 27 to 39 omicron and 80 zeta materials a month.
 const INV_OMICRON_WEEKS=3,INV_ZETA_WEEKS=1;
+// Conquest characters with omicrons, none of which work in Grand Arena.
+const INV_NO_GAC=new Set(['TRENCH','MOFFGIDEONS3','SM33','BOBAFETTSCION']);
+const invWorth=(e,id)=>e?e.g:INV_NO_GAC.has(id)?0:0.25;
 const INV_META_MAX=Math.max(...Object.values(META_WEIGHTS));
 
 // How much a unit matters in Grand Arena, 0 to 1, and its most used squad.
@@ -7995,14 +7998,14 @@ function invCompute(){
   const idx=roiRosterIndex(),W=ROI_STAGE_W[roiStage()],gac=invGacTable();
   const items=[],done=[];
   let kitUnknown=false;
-  const gacReason=(e,name,tw)=>{
+  const gacReason=(e,name,id)=>{
     if(e&&e.best){
       if(roiNorm(e.best.leader)===roiNorm(name))return `Leads a team seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%`;
       const own=roiUnit(e.best.leader,idx);
       return `Used in the ${e.best.leader} team, seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%${own?'':` (you don't have ${e.best.leader} yet)`}`;
     }
     if(e&&e.meta)return `Players widely invest in it for Grand Arena (adoption score ${e.meta.toFixed(1)} of ${INV_META_MAX.toFixed(1)})`;
-    if(tw)return 'Its omicrons are for Territory War or Battles, not Grand Arena, so it ranks lower here';
+    if(INV_NO_GAC.has(id))return 'None of its omicrons work in Grand Arena, so it ranks lower here';
     return 'No Grand Arena figures for it yet, so its worth is a cautious guess';
   };
 
@@ -8010,7 +8013,7 @@ function invCompute(){
   CONQUEST_UNITS.forEach(c=>{
     if(rp_roster[c.id])return;
     const have=cqShardsHeld(c,null),est=cqEstimate(c,have,c.need);
-    const e=gac[roiNorm(c.name)],g=e?e.g:0.25;
+    const e=gac[roiNorm(c.name)],g=invWorth(e,c.id);
     const run=cqCurrentRun(Date.now()),phase=cqPhase(c,run);
     const last=(n)=>new Date(c.start+(n-1)*CQ_CYCLE+CQ_LENGTH).toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
     const where=phase==='main'?`Main Conquest reward until about ${last(3)}. After that it gets much slower`
@@ -8018,7 +8021,7 @@ function invCompute(){
       :phase==='proving'?(c.start<=CQ_PG_CONFIRMED?'In Proving Grounds: about 20 shards every 4 weeks':'Due in Proving Grounds about now, but not confirmed in the game data yet')
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
     items.push({name:c.name,id:c.id,kind:'locked',cq:true,have,need:c.need,runs:est.runs,weeks:est.weeks,
-      score:(20*W.unlock+20*g*W.gac)/(2+est.weeks),why:[gacReason(e,c.name),where]});
+      score:(20*W.unlock+20*g*W.gac)/(2+est.weeks),why:[gacReason(e,c.name,c.id),where]});
   });
 
   // 2. Units they own that matter in Grand Arena, plus every Conquest character.
@@ -8031,30 +8034,28 @@ function invCompute(){
   names.forEach((name,id)=>{
     const u=rp_roster[id],cq=CONQUEST_UNITS.find(c=>c.id===id);
     if(u.stars<7||u.gear<1||(cq&&/^(SCYTHE|FURYCLASSINTERCEPTOR|TIEINTERCEPTOR|RAZORCREST)$/.test(id)))return;
-    const e=gac[roiNorm(name)],g=e?e.g:0.25;
+    const e=gac[roiNorm(name)],g=invWorth(e,id);
     const build=roiCost(u,7,false,name).weeks;
     const known=Array.isArray(u.om);
     if(!known)kitUnknown=true;
     const zetas=known?u.mz:[];
-    const all=known?u.om:[];
-    const hasGac=all.some(o=>GAC_OMICRONS.has(o[0]));
-    const omis=all.filter(o=>!o[2]&&(!hasGac||GAC_OMICRONS.has(o[0])));
+    const omis=known?u.om.filter(o=>!o[2]&&GAC_OMICRONS.has(o[0])):[];
     if(build<=0&&!zetas.length&&!omis.length){if(cq&&known)done.push(u.name||name);return;}
-    const share=Math.min(1,(build>0?0.25+0.25*Math.min(1,build/7):0)+zetas.length*0.15+omis.length*(hasGac?0.3:0.12));
+    const share=Math.min(1,(build>0?0.25+0.25*Math.min(1,build/7):0)+zetas.length*0.15+omis.length*0.3);
     const weeks=build+zetas.length*INV_ZETA_WEEKS+omis.length*INV_OMICRON_WEEKS;
     const todo=[];
     const list=a=>a.length?` (${a.join(', ')})`:'';
     if(build>0)todo.push(`${roiState(u)} → R7`);
     if(zetas.length)todo.push(`${zetas.length} zeta${zetas.length>1?'s':''}${list(zetas)}`);
-    if(omis.length)todo.push(`${omis.length} ${hasGac?'Grand Arena ':'Territory War or Battle '}omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
+    if(omis.length)todo.push(`${omis.length} Grand Arena omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
     items.push({name:u.name||name,id,kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
-      score:(10+20*g)*W.gac*share/(2+weeks),why:['Still to do: '+todo.join(', '),gacReason(e,name,all.length>0&&!hasGac)]});
+      score:(10+20*g)*W.gac*share/(2+weeks),why:['Still to do: '+todo.join(', '),gacReason(e,name,id)]});
   });
   items.sort((a,b)=>b.score-a.score);
   return{items,done,kitUnknown};
 }
 
-const INV_FILTERS={all:['Everything',()=>true],cq:['Conquest units',x=>x.cq],kit:['Zetas and omicrons',x=>x.kit],relic:['Push to R7',x=>x.relic]};
+const INV_FILTERS={all:['Everything',()=>true],cq:['Conquest units',x=>x.cq],kit:['Zetas and GAC omicrons',x=>x.kit],relic:['Push to R7',x=>x.relic]};
 function inv_setFilter(f){window.inv_filter=f;window.inv_all=false;inv_render();}
 function inv_setCrate(i){try{localStorage.setItem(CQ_CRATE_KEY,i);}catch(e){}inv_render();}
 function inv_setShards(id,v){
