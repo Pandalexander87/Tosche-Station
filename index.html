@@ -6430,23 +6430,29 @@ const search=(document.getElementById('rp-search').value||'').toLowerCase();
 
 let debugCount = 0;
 
+const idx=roiRosterIndex();
+
 let items=rp_targets.map(t=>{
 
 const gap=computeGap(t);
 
-const roi=gap.totalGap===0?(t.score+999):(t.score/gap.totalGap);
+// ROI = points per week left, using Next Farm's estimate. The +2 stops an unlock that is
+// nearly done from scoring many times higher than everything else.
+const weeksLeft=roiUnlockWeeks(gap.reqs.filter(r=>!r.met),idx).T;
+
+const roi=gap.totalGap===0?(t.score+999):(t.score/(2+weeksLeft));
 
 // Debug first 5 items to show ROI calculation
 
 if (debugCount < 5) {
 
-  console.log(`[DEBUG ROI] ${t.name}: score=${t.score}, gap=${gap.totalGap}, pct=${gap.pct}%, ROI=${roi.toFixed(2)}`);
+  console.log(`[DEBUG ROI] ${t.name}: score=${t.score}, weeks=${weeksLeft.toFixed(1)}, pct=${gap.pct}%, ROI=${roi.toFixed(2)}`);
 
   debugCount++;
 
 }
 
-return{...t,gap,roi};
+return{...t,gap,roi,weeksLeft};
 
 });
 
@@ -6610,7 +6616,7 @@ return`<div class='unlock-card'>
 
       <span class='pct'>${pct}% complete</span>
 
-      <span>${gap.totalGap===0?'All requirements met!':gap.totalGap+' levels remaining'}</span>
+      <span>${gap.totalGap===0?'All requirements met!':gap.totalGap+(gap.totalGap===1?' level':' levels')+' remaining · about '+Math.max(1,Math.round(it.weeksLeft))+(Math.round(it.weeksLeft)<=1?' week':' weeks')}</span>
 
     </div>
 
@@ -6736,7 +6742,7 @@ else rp_init();
 
     <option value="pct" selected>Closest (% done)</option>
 
-    <option value="roi">Best ROI (Score ÷ Gap)</option>
+    <option value="roi">Best ROI (Score ÷ Weeks Left)</option>
 
     <option value="score">Highest Score</option>
 
@@ -7456,6 +7462,17 @@ function roiCost(u,targetR,isShip,name,targetStars){
   }
   return{weeks:w,starWeeks,src,shards};
 }
+const isShipReq=r=>!!(r.isShip||r.starsOnly);
+// Weeks left for a whole unlock, from its unmet requirements. Shared by Next Farm and
+// the Roster Planner's ROI, so both tabs rate the same unlock by the same distance.
+function roiUnlockWeeks(unmet,idx){
+  if(!unmet.length)return{weeks:[],T:0};
+  const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name,isShipReq(r)?(r.neededRelic||7):7).weeks));
+  // Pieces can be farmed side by side (shards), but relic materials are shared, so the
+  // whole unlock takes about the longest piece plus a third of the rest.
+  const wMax=Math.max(...weeks);
+  return{weeks,T:wMax+0.33*(weeks.reduce((a,x)=>a+x,0)-wMax)};
+}
 function roiFarmLabel(c){return c<=4?'short':c<=10?'medium':'long';}
 function roiFmt(n){return n>=1000?(Math.round(n/100)/10)+'K':String(n);}
 
@@ -7490,12 +7507,7 @@ function roiCompute(){
     const unmet=g.reqs.filter(r=>!r.met);
     // Judge the unlock as a whole: its value spread over the farm time left for every
     // missing piece, so each piece scores the unlock's own return (value per week).
-    const isShipReq=r=>!!(r.isShip||r.starsOnly);
-    const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name,isShipReq(r)?(r.neededRelic||7):7).weeks));
-    // Pieces can be farmed side by side (shards), but relic materials are shared, so the
-    // whole unlock takes about the longest piece plus a third of the rest.
-    const wMax=Math.max(...weeks);
-    const T=wMax+0.33*(weeks.reduce((a,x)=>a+x,0)-wMax);
+    const{weeks,T}=roiUnlockWeeks(unmet,idx);
     const rk=roiNorm(t.unlockName||t.name);
     const rewardGac=(gacRaw[rk]||0)/gacMax;
     const base=(t.type==='gl'?40:20)*W.unlock+20*rewardGac*W.gac;
