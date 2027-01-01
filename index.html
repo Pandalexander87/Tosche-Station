@@ -6945,7 +6945,9 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone, and under Best value they always go below units that have a tier. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone, and under Best value they always go below units that have a tier. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm.</p>
+    <p><b>Teammates ready</b> is the biggest factor. It takes your closest team for the unit, from the top Grand Arena squads and the squads the game suggests, and counts teammates at R5 or higher (or a Galactic Legend). With all of them ready a unit keeps its full worth, with half about 40%, and with none only 5%, even if an unlock needs it. Units made to fight alone, such as Wampa, count as fully ready. Darth Bane only needs one other Sith. Units with no team on file count as half ready.</p>
+    <p> Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
     <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
@@ -8061,9 +8063,20 @@ function invReady(u){
   if(u.relic>0)return 0.6;
   return u.gear>=10?0.35:0.15;
 }
+// Units whose ability text gives them their big bonuses when they start with no allies (Wampa,
+// Fulcrum) or that EA describes as a solo unit (Rotta). They need no teammates.
+const INV_SOLO=new Set(['Wampa','Ahsoka Tano (Fulcrum)','Rotta the Hutt'].map(n=>roiNorm(n)));
+// Units whose big bonuses need exactly one ally. Darth Bane's Rule of 2: one other ally, and it's Sith.
+const INV_PAIR={DARTHBANE:{what:'Sith',ids:'SITHPALPATINE|DARTHJARJAR|DARKREY|DARTHMALGUS|DARTHMALAK|DARTHNIHILUS|YODADSV|DARTHTALON|LORDVADER|STRANGER|MAUL|DARTHREVAN|DARTHSIDIOUS|SITHTROOPER|FOSITHTROOPER|DARTHTRAYA|VADER|COUNTDOOKU|VADERDUELSEND|SITHASSASSIN|EMPERORPALPATINE|THERONIN|DARTHSION|BASTILASHANDARK|SAVAGEOPRESS|SITHMARAUDER'.split('|')}};
 // The squad for this unit that the player is closest to fielding, from the top Grand
 // Arena squads and the game's own suggestions.
 function invBestTeam(name,id,idx){
+  if(INV_SOLO.has(roiNorm(name)))return{fit:1,ready:1,count:0,mates:[],solo:true};
+  if(INV_PAIR[id]){
+    const own=INV_PAIR[id].ids.filter(i=>rp_roster[i]).map(i=>({name:rp_roster[i].name||i,u:rp_roster[i]})).sort((a,b)=>invReady(b.u)-invReady(a.u));
+    const m=own[0]||{name:`another ${INV_PAIR[id].what}`,u:null},ok=invMateReady(m)?1:0;
+    return{fit:invReady(m.u),ready:ok,count:ok,mates:[m],pair:INV_PAIR[id].what};
+  }
   const squads=[];
   GAC_SQUADS.rows.forEach(([units])=>{
     const list=units.split('|');
@@ -8073,13 +8086,21 @@ function invBestTeam(name,id,idx){
   let best=null;
   squads.forEach(mates=>{
     // A pair counts as out of three, so a two-unit squad can't look complete on one teammate.
-    const fit=mates.reduce((a,m)=>a+invReady(m.u),0)/Math.max(3,mates.length);
-    if(!best||fit>best.fit)best={fit,mates};
+    const n=Math.max(3,mates.length),fit=mates.reduce((a,m)=>a+invReady(m.u),0)/n;
+    const count=mates.filter(invMateReady).length,ready=count/n;
+    if(!best||ready>best.ready||(ready===best.ready&&fit>best.fit))best={fit,ready,count,mates};
   });
   return best;
 }
+// Ready means R5 or higher, or a Galactic Legend.
+const invMateReady=m=>invReady(m.u)>=0.85;
+// The main factor in the ranking: the share of teammates ready. With none ready a unit keeps
+// only 5% of its worth. No team on file counts as half ready.
+const invTeamFactor=t=>0.05+0.95*Math.pow(t?t.ready:0.5,1.5);
 function invTeamReason(t){
-  const ready=t.mates.filter(m=>invReady(m.u)>=0.85),rest=t.mates.filter(m=>invReady(m.u)<0.85);
+  if(t.solo)return 'Made to fight alone, so it needs no teammates';
+  if(t.pair)return `Needs no full team, just one other ${t.pair}: ${t.count?`${t.mates[0].name} is ready`:`your closest is ${t.mates[0].name} (${roiState(t.mates[0].u)})`}`;
+  const ready=t.mates.filter(invMateReady),rest=t.mates.filter(m=>!invMateReady(m));
   return `Your closest team for it: ${ready.length} of ${t.mates.length} teammates ready${ready.length?` (${ready.map(m=>m.name).join(', ')})`:''}${rest.length?`. Still to build: ${rest.map(m=>`${m.name} (${roiState(m.u)})`).join(', ')}`:''}`;
 }
 
@@ -8095,8 +8116,8 @@ function invCompute(){
     const un=c.reasons.find(r=>/^(Needed for|Leads to|Last piece)/.test(r.t));
     return{v:(c.parts.unlock||0)+(c.parts.events||0),why:un?[un.t]:[]};
   };
-  // Worth of a unit to this player: Grand Arena strength scaled by how ready its team is.
-  const worth=(g,team)=>(5+30*g*(team?0.2+0.8*team.fit:0.5))*W.gac;
+  const worth=g=>(5+30*g)*W.gac;
+  const teamText=t=>t?invTeamReason(t):'No team on file for it, so it counts as half ready';
   let kitUnknown=false;
   const tierText=e=>e&&e.tier?`${e.tier} tier on swgoh.gg's Grand Arena list${e.tierOne?' (5v5 or 3v3 only)':''}. `:"No tier on swgoh.gg's Grand Arena list, so it sits below units that have one. ";
   const gacReason=(e,name,id)=>tierText(e)+usedReason(e,name,id);
@@ -8125,7 +8146,7 @@ function invCompute(){
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
     const team=invBestTeam(c.name,c.id,idx),need=needs(c.name);
     items.push({name:c.name,id:c.id,tiered:!!(e&&e.tier),kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
-      score:(worth(g,team)+need.v)/(2+est.weeks),why:[...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,c.name,c.id),where]});
+      team,score:invTeamFactor(team)*(worth(g)+need.v)/(2+est.weeks),why:[teamText(team),...need.why,gacReason(e,c.name,c.id),where]});
   });
 
   // 2. Units they own that matter in Grand Arena, plus every Conquest character.
@@ -8155,7 +8176,7 @@ function invCompute(){
     if(omis.length)todo.push(`${omis.length} Grand Arena omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
     const team=invBestTeam(name,id,idx),need=build>0?needs(name):{v:0,why:[]};
     items.push({name:u.name||name,id,tiered:!!(e&&e.tier),kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
-      score:(worth(g,team)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,name,id)]});
+      team,score:invTeamFactor(team)*(worth(g)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),teamText(team),...need.why,gacReason(e,name,id)]});
   });
   // Units with no tier always go below units that have one, whatever they score.
   items.sort((a,b)=>b.tiered-a.tiered||b.score-a.score);
@@ -8198,7 +8219,7 @@ function inv_leaveShards(){
 const invWeeks=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
 const invLive=x=>x.weeks>0?`${invWeeks(x.weeks)} left`:'ready to unlock';
 function invMeta(x){
-  return `${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${invLive(x)}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}`;
+  return `${x.team?`<b>${x.team.solo?'No teammates needed':`${x.team.count}/${x.team.mates.length} teammate${x.team.mates.length===1?'':'s'} ready`}</b> · `:''}${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${invLive(x)}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}`;
 }
 
 function inv_render(){
