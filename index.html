@@ -210,6 +210,10 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .roi-empty{padding:24px;text-align:center;color:#8a96a3;background:#111820;border-radius:8px}
 .roi-empty a{color:#f5c842}
 .roi-more{align-self:center;margin-top:4px;padding:6px 14px;background:#111820;border:1px solid #1e2a36;border-radius:8px;color:#cfd6dd;cursor:pointer}
+.roi-unlocks{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.roi-h{margin:6px 0 0;font-size:15px;color:#f5c842}
+.roi-sub{margin:0;font-size:12px;color:#8a96a3}
+.roi-tag{font-size:10px;font-weight:600;color:#8aa;border:1px solid #1e2a36;border-radius:8px;padding:0 6px;margin-left:4px}
 .roi-how{margin-top:14px;color:#8a96a3;font-size:12px;line-height:1.5}
 .roi-how summary{cursor:pointer;color:#cfd6dd}
 @media(max-width:600px){#panel-roi{padding:10px}.roi-card{padding:8px 10px}}
@@ -6766,10 +6770,11 @@ else rp_init();
       <div class="roi-stage" id="roi-stage"></div>
     </div>
   </div>
+  <div id="roi-unlocks" class="roi-unlocks"></div>
   <div id="roi-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length in weeks: the shards still needed for 7 stars at the rate their source gives (nodes are limited by energy, stores like the Guild or Guild Events store by weekly currency), plus gear to G13 and relics to the level it needs. Quick wins rise and long farms need a big payoff. Week counts are rough free-to-play estimates.</p>
+    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length in weeks: the shards still needed for 7 stars at the rate their source gives (nodes are limited by energy, stores like the Guild or Guild Events store by weekly currency), plus gear to G13 and relics to the level it needs. Quick wins rise and long farms need a big payoff. Unlocks in reach works the same way for whole Galactic Legends and journeys: each is worth a base amount plus how strong the unit it gives you is in GAC, divided by the weeks left for its slowest pieces. Week counts are rough free-to-play estimates.</p>
     <p id="roi-data-note"></p>
   </details>
 </div>
@@ -7438,8 +7443,22 @@ function roiCompute(){
   const get=(name)=>{const k=roiNorm(ROI_ALIAS[roiNorm(name)]||name);return cand[k]||(cand[k]={name:ROI_ALIAS[roiNorm(name)]||name,value:0,targetR:0,isShip:false,reasons:[],modes:new Set(),parts:{}});};
   const add=(c,part,v,reason,mode)=>{if(v<=0)return;c.value+=v;c.parts[part]=(c.parts[part]||0)+v;if(reason)c.reasons.push({v,t:reason});if(mode)c.modes.add(mode);};
 
+  // GAC popularity per unit: how often its squads are placed and how often they hold (swgoh.gg).
+  let gacMax=1;const gacRaw={};const gacLead={};
+  GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
+    const list=units.split('|');
+    list.forEach(n=>{const k=roiNorm(n);gacRaw[k]=Math.max(gacRaw[k]||0,0)+seen*(0.5+hold/100);});
+    const lk=roiNorm(list[0]);const b=gacLead[lk];
+    if(!b||seen>b.seen)gacLead[lk]={seen,hold:Math.max(hold,b?b.hold:0)};else b.hold=Math.max(b.hold,hold);
+  });
+  Object.values(gacRaw).forEach(v=>{if(v>gacMax)gacMax=v;});
+
   // 1. GL and journey unlocks the player hasn't finished (existing planner data).
+  // An unlock is worth its base plus what the unit it gives you does in GAC, and that
+  // value is spread over how long the unlock still takes, so a close unlock of a less
+  // popular unit can beat a popular one that is far away.
   const locked=new Set();
+  const unlocks=[];
   (rp_targets.length?rp_targets:buildUnlockTargets()).forEach(t=>{
     if(t.unlockName)locked.add(roiNorm(t.unlockName));
     const g=computeGap(t);
@@ -7453,8 +7472,13 @@ function roiCompute(){
     // whole unlock takes about the longest piece plus a third of the rest.
     const wMax=Math.max(...weeks);
     const T=wMax+0.33*(weeks.reduce((a,x)=>a+x,0)-wMax);
-    const base=(t.type==='gl'?40:20)*W.unlock;
-    const label=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'')+(t.type==='gl'?' (Galactic Legend)':' (journey)');
+    const rk=roiNorm(t.unlockName||t.name);
+    const rewardGac=(gacRaw[rk]||0)/gacMax;
+    const base=(t.type==='gl'?40:20)*W.unlock+20*rewardGac*W.gac;
+    const uname=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'');
+    const label=uname+(t.type==='gl'?' (Galactic Legend)':' (journey)');
+    unlocks.push({name:uname,gl:t.type==='gl',pct:g.pct,T,value:base,score:base/(2+T),gac:gacLead[rk]||null,
+      missing:unmet.map((r,i)=>({name:r.name,unit:roiUnit(r.name,idx),target:isShipReq(r)?'7★':(r.neededRelic>0?'R'+r.neededRelic:'G12'),weeks:weeks[i]})).sort((a,b)=>b.weeks-a.weeks)});
     unmet.forEach((r,i)=>{
       const c=get(r.name);
       if(isShipReq(r))c.isShip=!!r.isShip;
@@ -7462,7 +7486,7 @@ function roiCompute(){
       const last=unmet.length===1;
       const v=base*(2+weeks[i])/(2+T);
       add(c,'unlock',v,null,t.type==='gl'?'GL':'Journey');
-      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v,gl:t.type==='gl',T,n:unmet.length});
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v,gl:t.type==='gl',T,n:unmet.length,gac:gacLead[rk]||null});
     });
   });
 
@@ -7471,11 +7495,6 @@ function roiCompute(){
   // those members already count through the unlock itself.
   const built=n=>{const u=roiUnit(n,idx);return !!(u&&u.stars>=7&&(u.isGL||u.relic>=5));};
   const leaderMissing=n=>locked.has(roiNorm(n))&&!built(n);
-  let gacMax=1;const gacRaw={};
-  GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
-    units.split('|').forEach(n=>{const k=roiNorm(n);gacRaw[k]=Math.max(gacRaw[k]||0,0)+seen*(0.5+hold/100);});
-  });
-  Object.values(gacRaw).forEach(v=>{if(v>gacMax)gacMax=v;});
   const gacUsable={};
   GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
     const list=units.split('|');
@@ -7514,6 +7533,7 @@ function roiCompute(){
       const verb=top.gl?'Needed for':'Leads to';
       const wk=Math.max(1,Math.round(top.T));
       let t=last?`Last piece you need for ${top.label}`:`${verb} ${top.label}: ${top.n} pieces left, roughly ${wk} weeks for the whole unlock${top.pct>0?` (${top.pct}% done)`:''}`;
+      if(top.gac&&top.gac.seen>=5000)t+=`; that team is a top GAC defense (seen ${roiFmt(top.gac.seen)} times, holds up to ${top.gac.hold}%)`;
       if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
       c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
     }
@@ -7596,7 +7616,33 @@ function roiCompute(){
     out.push({...c,unit:u,tr,cost:fc.weeks,farm:fc,modesList:[...c.modes],score:v/(2+fc.weeks)});
   });
   out.sort((a,b)=>b.score-a.score);
-  return{list:out,stage};
+  unlocks.sort((a,b)=>b.score-a.score);
+  return{list:out,stage,unlocks};
+}
+
+// Closest unlocks: how far each GL or journey is, what's missing, and what it's worth.
+function roi_renderUnlocks(unlocks){
+  const box=document.getElementById('roi-unlocks');
+  if(!box)return;
+  if(!unlocks||!unlocks.length){box.innerHTML='';return;}
+  const top=unlocks.slice(0,window.roi_unlAll?unlocks.length:5);
+  const wk=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
+  box.innerHTML=`<h3 class="roi-h">Unlocks in reach</h3>
+    <p class="roi-sub">Each Galactic Legend and journey you haven't unlocked, ranked by what it's worth for the time it still takes. A close unlock can beat a popular one that's far away.</p>`+
+    top.map((x,i)=>{
+      const miss=x.missing.slice(0,6).map(m=>`${escHtml(m.name)} ${roiState(m.unit)} → ${m.target}`).join(', ')+(x.missing.length>6?`, and ${x.missing.length-6} more`:'');
+      const gac=x.gac?`<li>Its team is a GAC defense seen ${roiFmt(x.gac.seen)} times, holding up to ${x.gac.hold}%</li>`:'';
+      return `<div class="roi-card">
+        <div class="roi-rank">${i+1}</div>
+        <div class="roi-main">
+          <div class="roi-name">${escHtml(x.name)} <span class="roi-tag">${x.gl?'Galactic Legend':'Journey'}</span></div>
+          <div class="roi-meta">${x.pct}% done · <span class="roi-farm roi-${roiFarmLabel(x.T)}">${wk(x.T)} left</span> · ${x.missing.length} piece${x.missing.length>1?'s':''} missing</div>
+          <ul class="roi-why">${gac}<li>Missing: ${miss}</li></ul>
+        </div>
+        <div class="roi-score" title="Value per week left">${x.score.toFixed(1)}</div>
+      </div>`;
+    }).join('')+(unlocks.length>5?`<button class="roi-more" onclick="window.roi_unlAll=!window.roi_unlAll;roi_render()">${window.roi_unlAll?'Show top 5':'Show all '+unlocks.length}</button>`:'')+
+    `<h3 class="roi-h">Characters to farm</h3>`;
 }
 
 function roi_render(){
@@ -7607,9 +7653,11 @@ function roi_render(){
   if(!Object.keys(rp_roster).length){
     box.innerHTML=`<div class="roi-empty">Fetch your roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab first, then come back here.</div>`;
     document.getElementById('roi-stage').textContent='';
+    roi_renderUnlocks(null);
     return;
   }
-  const {list,stage}=roiCompute();
+  const {list,stage,unlocks}=roiCompute();
+  roi_renderUnlocks(unlocks);
   document.getElementById('roi-stage').textContent=`Weighted for a ${PG_PHASES[stage].label.toLowerCase()} account (${PG_PHASES[stage].gp}).`;
   const top=list.slice(0,window.roi_showAll?30:10);
   if(!top.length){box.innerHTML='<div class="roi-empty">Nothing left to suggest: everything we track is built.</div>';return;}
