@@ -530,7 +530,9 @@ padding:10px 16px;text-align:center;min-width:90px;}
   .ally-input{flex:1;min-width:0;width:auto;font-size:16px;padding:11px 12px;}
   .ally-btn{padding:11px 16px;font-size:14px;}
   .ally-btn.busy{padding-left:34px;}
-  .rp-summary{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .rp-summary{grid-template-columns:repeat(6,1fr);gap:8px;}
+  .rp-stat{grid-column:span 2;}
+  .rp-stat:nth-child(n+4){grid-column:span 3;}
   .rp-stat{padding:8px 6px;min-width:0;}
   .rp-stat .sv{font-size:18px;}
   .rp-stat .sl{font-size:9px;}
@@ -5731,15 +5733,16 @@ function clearCache() {
 // ════════════════════════════════════════════════════════════
 // FETCH ROSTER
 // Tries several ways to reach swgoh.gg, because any single one can
-// go down or get blocked. Order: the last source that worked, the
-// Tosche Station API, swgoh.gg directly, then public CORS proxies
-// raced in parallel. Each attempt has its own timeout.
+// go down or get blocked. Order: the last source that worked,
+// swgoh.gg directly from the browser, the Tosche Station API (the
+// Cloudflare worker), then public CORS proxies raced in parallel.
+// Each attempt has its own timeout.
 // ════════════════════════════════════════════════════════════
 const TS_WORKER_URL='https://tosche-station-api.alexholland1987.workers.dev/?allycode=';
 const ggPlayerUrl=code=>`https://swgoh.gg/api/player/${code}/`;
 const ROSTER_SOURCES=[
-  {id:'worker',     label:'Tosche Station API', group:'primary', timeout:15000, url:c=>TS_WORKER_URL+c},
   {id:'direct',     label:'swgoh.gg',           group:'primary', timeout:15000, url:c=>ggPlayerUrl(c)},
+  {id:'worker',     label:'Tosche Station API', group:'primary', timeout:15000, url:c=>TS_WORKER_URL+c},
   {id:'corsproxy',  label:'backup server 1',    group:'backup',  timeout:25000, url:c=>'https://corsproxy.io/?url='+encodeURIComponent(ggPlayerUrl(c))},
   {id:'allorigins', label:'backup server 2',    group:'backup',  timeout:25000, url:c=>'https://api.allorigins.win/raw?url='+encodeURIComponent(ggPlayerUrl(c))},
   {id:'codetabs',   label:'backup server 3',    group:'backup',  timeout:25000, url:c=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(ggPlayerUrl(c))},
