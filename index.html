@@ -6945,7 +6945,9 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone, and under Best value they always go below units that have a tier. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone, and under Best value they always go below units that have a tier. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm.</p>
+    <p><b>Teammates ready</b> is the biggest factor. It takes the unit's best team on swgoh.gg's Grand Arena 5v5 Squad Tier List, whether or not you have it, and counts teammates at R5 or higher (or a Galactic Legend). Offense squads come first, then defense. With all of them ready a unit keeps its full worth, with half about 40%, and with none only 5%, even if an unlock needs it. Units made to fight alone, such as Wampa, count as fully ready. Darth Bane only needs one other Sith. Units with no team on file count as half ready.</p>
+    <p> Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
     <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
@@ -8025,32 +8027,79 @@ function invGacTable(){
   return t;
 }
 
-// Squads the game itself suggests for each Conquest character (same data files as above).
-const CQ_SQUADS={
- MAZKANATA:["ITHANO|QUIGGOLD|KIX|ENFYSNEST"],
- TRENCH:["COUNTDOOKU|JANGOFETT|WATTAMBOR|NUTEGUNRAY"],
- COBBVANTH:["CORUSCANTUNDERWORLDPOLICE|LOBOT|TUSKENHUNTRESS|CHIEFNEBIT"],
- LEIAJEDITRAINING:["GRANDMASTERYODA|JEDIKNIGHTCAL|GENERALKENOBI|HERMITYODA", "GRANDMASTERLUKE|JEDIKNIGHTCAL|GRANDMASTERYODA|HERMITYODA"],
- QUEENAMIDALA:["ANAKINKNIGHT|PADMEAMIDALA|KIADIMUNDI|R2D2_LEGENDARY", "ANAKINKNIGHT|PADMEAMIDALA|MASTERQUIGON|PADAWANOBIWAN"],
- MOFFGIDEONS3:["MOFFGIDEONS1|DEATHTROOPER|STORMTROOPER|SCOUTTROOPER_V3"],
- EZRAEXILE:["JEDIKNIGHTREVAN|JEDIKNIGHTLUKE|JEDIKNIGHTCAL|BASTILASHAN", "GLAHSOKATANO|PADAWANSABINE|HUYANG|GENERALSYNDULLA"],
- SATELESHAN:["JEDIKNIGHTREVAN|BASTILASHAN|JOLEEBINDO|JUHANI"],
- DARKREY:["KYLORENUNMASKED|FOSITHTROOPER|GENERALHUX|FIRSTORDERTIEPILOT", "SUPREMELEADERKYLOREN|KYLORENUNMASKED|GENERALHUX|FOSITHTROOPER"],
- BIBFORTUNA:["BOSSK|JANGOFETT|BOBAFETT|THEMANDALORIAN", "JABBATHEHUTT|KRRSANTAN|BOUSHH|UNDERCOVERLANDO"],
- JOCASTANU:["KELLERANBEQ|AAYLASECURA|LUMINARAUNDULI|BARRISSOFFEE", "JEDIMASTERMACEWINDU|DEPABILLABA|VANGUARDTEMPLEGUARD|AAYLASECURA"],
- STRANGER:["BARRISSOFFEE|STARKILLER|VISASMARR|TARONMALICOS"],
- SM33:["DASHRENDAR|HONDO|ENFYSNEST|YOUNGCHEWBACCA", "GLHONDO|BRUTUS|CAPTAINSILVO|VANE"],
- DARTHBANE:["DARTHSIDIOUS|MAUL|SAVAGEOPRESS|SITHTROOPER", "SITHPALPATINE"],
- BOBAFETTSCION:["THEMANDALORIANBESKARARMOR|FENNECSHAND|IG11|KUIIL"],
- BENSOLO:["REYJEDITRAINING|EPIXFINN|EPIXPOE|FINN", "GLREY|AMILYNHOLDO|EPIXFINN|EPIXPOE"],
- EMBOANDKEIBU:["EMBO|CADBANE|AURRA_SING|FENNECSHAND"],
- COMMANDERAHSOKA:["PADMEAMIDALA|AHSOKATANO|ANAKINKNIGHT|GRANDMASTERYODA", "JEDIMASTERKENOBI|GRANDMASTERYODA|GENERALSKYWALKER|GENERALKENOBI"],
- MAULS7:["BOKATAN|ARMORER|THEMANDALORIANBESKARARMOR|WATTAMBOR"],
- LUTHENRAEL:["SAWGERRERA|CHIRRUTIMWE|BAZEMALBUS|WEDGEANTILLES", "MONMOTHMA|KYLEKATARN|CARADUNE|PAO"],
- TARONMALICOS:["CEREJUNDA|CALKESTIS|FULCRUMAHSOKA|REY", "LORDVADER|ADMIRALPIETT|VADER|ROYALGUARD"],
- DARTHMALGUS:["BASTILASHANDARK|DARTHREVAN|SITHMARAUDER|SITHASSASSIN"],
-};
-const CQ_SQUAD_NAMES={"AAYLASECURA": "Aayla Secura", "ADMIRALPIETT": "Admiral Piett", "AHSOKATANO": "Ahsoka Tano (Snips)", "AMILYNHOLDO": "Amilyn Holdo", "ANAKINKNIGHT": "Jedi Knight Anakin", "ARMORER": "The Armorer", "AURRA_SING": "Aurra Sing", "BARRISSOFFEE": "Barriss Offee", "BASTILASHAN": "Bastila Shan", "BASTILASHANDARK": "Bastila Shan (Fallen)", "BAZEMALBUS": "Baze Malbus", "BOBAFETT": "Boba Fett", "BOKATAN": "Bo-Katan Kryze", "BOSSK": "Bossk", "BOUSHH": "Boushh (Leia Organa)", "BRUTUS": "Brutus", "CADBANE": "Cad Bane", "CALKESTIS": "Cal Kestis", "CAPTAINSILVO": "Captain Silvo", "CARADUNE": "Cara Dune", "CEREJUNDA": "Cere Junda", "CHIEFNEBIT": "Chief Nebit", "CHIRRUTIMWE": "Chirrut Îmwe", "CORUSCANTUNDERWORLDPOLICE": "Coruscant Underworld Police", "COUNTDOOKU": "Count Dooku", "DARTHREVAN": "Darth Revan", "DARTHSIDIOUS": "Darth Sidious", "DASHRENDAR": "Dash Rendar", "DEATHTROOPER": "Death Trooper", "DEPABILLABA": "Depa Billaba", "EMBO": "Embo", "ENFYSNEST": "Enfys Nest", "EPIXFINN": "Resistance Hero Finn", "EPIXPOE": "Resistance Hero Poe", "FENNECSHAND": "Fennec Shand", "FINN": "Finn", "FIRSTORDERTIEPILOT": "First Order TIE Pilot", "FOSITHTROOPER": "Sith Trooper", "FULCRUMAHSOKA": "Ahsoka Tano (Fulcrum)", "GENERALHUX": "General Hux", "GENERALKENOBI": "General Kenobi", "GENERALSKYWALKER": "General Skywalker", "GENERALSYNDULLA": "General Syndulla", "GLAHSOKATANO": "Ahsoka Tano", "GLHONDO": "Pirate King Hondo Ohnaka", "GLREY": "Rey", "GRANDMASTERLUKE": "Jedi Master Luke Skywalker", "GRANDMASTERYODA": "Grand Master Yoda", "HERMITYODA": "Hermit Yoda", "HONDO": "Hondo Ohnaka", "HUYANG": "Huyang", "IG11": "IG-11", "ITHANO": "Captain Ithano", "JABBATHEHUTT": "Jabba the Hutt", "JANGOFETT": "Jango Fett", "JEDIKNIGHTCAL": "Jedi Knight Cal Kestis", "JEDIKNIGHTLUKE": "Jedi Knight Luke Skywalker", "JEDIKNIGHTREVAN": "Jedi Knight Revan", "JEDIMASTERKENOBI": "Jedi Master Kenobi", "JEDIMASTERMACEWINDU": "Jedi Master Mace Windu", "JOLEEBINDO": "Jolee Bindo", "JUHANI": "Juhani", "KELLERANBEQ": "Kelleran Beq", "KIADIMUNDI": "Ki-Adi-Mundi", "KIX": "Kix", "KRRSANTAN": "Krrsantan", "KUIIL": "Kuiil", "KYLEKATARN": "Kyle Katarn", "KYLORENUNMASKED": "Kylo Ren (Unmasked)", "LOBOT": "Lobot", "LORDVADER": "Lord Vader", "LUMINARAUNDULI": "Luminara Unduli", "MASTERQUIGON": "Master Qui-Gon", "MAUL": "Darth Maul", "MOFFGIDEONS1": "Moff Gideon", "MONMOTHMA": "Mon Mothma", "NUTEGUNRAY": "Nute Gunray", "PADAWANOBIWAN": "Padawan Obi-Wan", "PADAWANSABINE": "Padawan Sabine Wren", "PADMEAMIDALA": "Padmé Amidala", "PAO": "Pao", "QUIGGOLD": "Quiggold", "R2D2_LEGENDARY": "R2-D2", "REY": "Rey (Scavenger)", "REYJEDITRAINING": "Rey (Jedi Training)", "ROYALGUARD": "Royal Guard", "SAVAGEOPRESS": "Savage Opress", "SAWGERRERA": "Saw Gerrera", "SCOUTTROOPER_V3": "Scout Trooper", "SITHASSASSIN": "Sith Assassin", "SITHMARAUDER": "Sith Marauder", "SITHPALPATINE": "Sith Eternal Emperor", "SITHTROOPER": "Sith Empire Trooper", "STARKILLER": "Starkiller", "STORMTROOPER": "Stormtrooper", "SUPREMELEADERKYLOREN": "Supreme Leader Kylo Ren", "TARONMALICOS": "Taron Malicos", "THEMANDALORIAN": "The Mandalorian", "THEMANDALORIANBESKARARMOR": "The Mandalorian (Beskar Armor)", "TUSKENHUNTRESS": "Tusken Warrior", "UNDERCOVERLANDO": "Skiff Guard (Lando Calrissian)", "VADER": "Darth Vader", "VANE": "Vane", "VANGUARDTEMPLEGUARD": "Temple Guard", "VISASMARR": "Visas Marr", "WATTAMBOR": "Wat Tambor", "WEDGEANTILLES": "Wedge Antilles", "YOUNGCHEWBACCA": "Vandor Chewbacca"};
+// The best Grand Arena team for each unit: swgoh.gg's GAC 5v5 Squad Tier List
+// (https://swgoh.gg/tier-list/gac/), Kyber league, Season 86. Offense squads first, then defense,
+// both in swgoh.gg's own order, so the first row holding a unit is its top team. Squads with under
+// 1,000 battles are left out. Copy it again each GAC season.
+// Each row: [units, leader first | o = offense, d = defense | win % or hold % | battles].
+const GAC_TEAMS={season:86,read:'2 Jan 2027',rows:[
+ ["The Stranger|Barriss Offee|Maul (Hate-Fueled)|Starkiller|Visas Marr","o",92.4,33500],
+ ["Ahsoka Tano|Ezra Bridger (Exile)|General Syndulla|Huyang|Padawan Sabine Wren","o",84.7,39000],
+ ["Supreme Leader Kylo Ren|Rey (Dark Side Vision)|Sith Trooper|General Hux|Kylo Ren (Unmasked)","o",89.7,127000],
+ ["Leia Organa|Admiral Raddus|Captain Drogan|Jyn Erso|R2-D2","o",91.8,132000],
+ ["Cere Junda|Cal Kestis|Maul|Ninth Sister|Taron Malicos","o",92,16400],
+ ["Baylan Skoll|Dash Rendar|Hondo Ohnaka|Marrok|Shin Hati","o",81.4,13100],
+ ["Cassian Andor (Undercover)|Cinta Kaz|Kleya Marki|Luthen Rael|Vel Sartha","o",81.2,29700],
+ ["Jedi Master Luke Skywalker|Hermit Yoda|Jedi Knight Cal Kestis|Jedi Knight Luke Skywalker|Leia (Jedi Training)","o",87.7,74400],
+ ["Satele Shan|Bastila Shan|Jedi Knight Revan|Jolee Bindo|Juhani","o",68,107000],
+ ["Jedi Master Kenobi|Ahsoka Tano (Snips)|Commander Ahsoka Tano|General Kenobi|Padmé Amidala","o",83.6,81800],
+ ["The Mandalorian and Grogu|Colonel Ward|Cara Dune|Grogu & Anzellans|Zeb Orrelios (New Republic Pilot)","o",76.5,4233],
+ ["Pirate King Hondo Ohnaka|Brutus|Captain Silvo|SM-33|Vane","o",81.5,30900],
+ ["Third Sister|Fifth Brother|Grand Inquisitor|Inquisitor Barriss|Seventh Sister","o",82.8,34500],
+ ["Darth Malgus|Bastila Shan (Fallen)|Darth Malak|Darth Revan|Sith Marauder","o",87,67400],
+ ["Queen Amidala|Echo|Master Qui-Gon|Padawan Obi-Wan|Shaak Ti","o",81,16900],
+ ["Maz Kanata|Hondo Ohnaka|Captain Ithano|Kix|Quiggold","o",80.4,21300],
+ ["Doctor Aphra|B2 Super Battle Droid|BT-1|IG-90|0-0-0","o",69.3,20000],
+ ["Lord Vader|CC-1119 \"Appo\"|Disguised Clone Trooper|CX-2|RC-1262 \"Scorch\"","o",75,51800],
+ ["Boba Fett, Scion of Jango|4-LOM|Asajj Ventress (Dark Disciple)|The Mandalorian|Zam Wesell","o",76.9,1691],
+ ["Darth Traya|Darth Nihilus|Darth Sion|Darth Talon|Savage Opress","o",90.6,50300],
+ ["Cobb Vanth|Chief Nebit|Coruscant Underworld Police|Jawa Scavenger|Lobot","o",71.5,13100],
+ ["Jabba the Hutt|Boba Fett|Boushh (Leia Organa)|Krrsantan|Skiff Guard (Lando Calrissian)","o",77.7,13000],
+ ["Embo & Keibu|Aurra Sing|Mercenary Guard Droid (B1)|Cad Bane|Fennec Shand","o",75,2707],
+ ["Bo-Katan (Mand'alor)|Bo-Katan Kryze|IG-12 & Grogu|Paz Vizsla|The Mandalorian (Beskar Armor)","o",78,68500],
+ ["Darth Jar Jar|Darth Sidious|Darth Maul|The Ronin|Yoda (Dark Side Vision)","o",75,11700],
+ ["General Skywalker|ARC Trooper|CT-21-0408 \"Echo\"|CT-5555 \"Fives\"|CT-7567 \"Rex\"","o",78.3,69400],
+ ["Great Mothers|Death Trooper (Peridea)|Morgan Elsbeth|Nightsister Spirit|Night Trooper","o",69.2,44100],
+ ["Emperor Palpatine|Grand Moff Tarkin|Mara Jade, The Emperor's Hand|Royal Guard|Darth Vader (Duel's End)","o",69.8,8547],
+ ["Boss Nass|Gungan Boomadier|Captain Tarpals|Gungan Phalanx|Jar Jar Binks","o",82.4,18500],
+ ["Omega (Fugitive)|Batcher|Crosshair (Scarred)|Hunter (Mercenary)|Wrecker (Mercenary)","o",67.8,3002],
+ ["Rey|Amilyn Holdo|BB-8|Ben Solo|Rey (Jedi Training)","o",65.1,1211],
+ ["Jedi Master Mace Windu|Aayla Secura|Depa Billaba|Jocasta Nu|Temple Guard","o",72.9,7404],
+ ["Hera Syndulla|Captain Rex|Chopper|Kanan Jarrus|Sabine Wren","o",74.8,4707],
+ ["General Grievous|B1 Battle Droid|B2 Super Battle Droid|IG-100 MagnaGuard|STAP","o",58.6,1789],
+ ["Major Partagaz|Dedra Meero|Director Krennic|Imperial Probe Droid|KX Security Droid","o",63.2,2048],
+ ["Mother Talzin|Asajj Ventress|Old Daka|Merrin|Nightsister Zombie","o",66.7,2553],
+ ["Dark Trooper Moff Gideon|Captain Enoch|Death Trooper|Moff Gideon|Scout Trooper","o",73.6,1489],
+ ["Commander Luke Skywalker|Threepio & Chewie|C-3PO|Chewbacca|Han Solo","o",72.3,17900],
+ ["General Veers|Admiral Piett|Dark Trooper|Moff Gideon|Range Trooper","o",70.6,1124],
+ ["Tusken Chieftain|Tusken Warrior|Tusken Raider|Tusken Shaman|URoRRuR'R'R","o",68.1,2107],
+ ["Admiral Raddus|Bistan|Cassian Andor|Jyn Erso|K-2SO","o",70.8,1413],
+ ["Hunter|Echo|Omega|Tech|Wrecker","o",71.3,1865],
+ ["Maul|Canderous Ordo|Gar Saxon|Imperial Super Commando|Jango Fett","o",59.7,2356],
+ ["Baylan Skoll|Dengar|Hondo Ohnaka|Marrok|Shin Hati","d",20.6,16000],
+ ["Captain Carson Teva|Adelphi Ranger|C-3PO|Chopper|R5-D4","d",23.9,22600],
+ ["Cere Junda|Cal Kestis|Ahsoka Tano (Fulcrum)|Ninth Sister|Taron Malicos","d",20.9,1807],
+ ["Boba Fett, Scion of Jango|4-LOM|Asajj Ventress (Dark Disciple)|Fennec Shand|Zuckuss","d",12.5,5660],
+ ["Queen Amidala|Grand Master Yoda|Master Qui-Gon|Padawan Obi-Wan|Shaak Ti","d",10.5,14600],
+ ["Jedi Knight Luke Skywalker|Grand Master Yoda|Mace Windu|Mara Jade Skywalker|Shaak Ti","d",11.6,1264],
+ ["Commander Luke Skywalker|Threepio & Chewie|Chewbacca|Han Solo|Starkiller (Luke Concept)","d",11.9,6157],
+ ["Qui-Gon Jinn|Jedi Knight Anakin|Kelleran Beq|Ki-Adi-Mundi|Mace Windu","d",14,3842],
+ ["Finn|Resistance Hero Finn|Resistance Hero Poe|Rose Tico|Zorii Bliss","d",12,14300],
+ ["Saw Gerrera|Baze Malbus|Chirrut Îmwe|Kyle Katarn|Luthen Rael","d",9.2,3079],
+ ["Admiral Trench|Count Dooku|Jango Fett|Nute Gunray|Wat Tambor","d",11.8,2391],
+ ["Rotta the Hutt|Cad Bane|Gamorrean Guard|Greedo|Mob Enforcer","d",7.4,14600],
+ ["Iden Versio|Death Trooper|Range Trooper|Scout Trooper|Shoretrooper","d",12.8,2649],
+ ["Tarfful|Clone Wars Chewbacca|Veteran Smuggler Chewbacca|Yoda & Chewie|Zaalbar","d",7.9,1246],
+ ["General Grievous|B1 Battle Droid|B2 Super Battle Droid|Droideka|IG-100 MagnaGuard","d",12.9,13600],
+ ["Grand Inquisitor|Eighth Brother|Fifth Brother|Ninth Sister|Seventh Sister","d",4.9,2630],
+ ["Stormtrooper Luke|Captain Han Solo|Rebel Officer Leia Organa|Princess Leia|Stormtrooper Han","d",4.4,1836],
+ ["Chief Chirpa|Logray|Paploo|Princess Kneesaa|Wicket","d",5.4,2075],
+ ["Geonosian Brood Alpha|Geonosian Soldier|Geonosian Spy|Poggle the Lesser|Sun Fac","d",4,11600],
+ ["Captain Phasma|First Order Executioner|First Order TIE Pilot|First Order Stormtrooper|Kylo Ren","d",2.6,1051],
+]};
+// Not in any listed squad. His ability text is built around Jabba leading, so this is the game's
+// own suggested Jabba squad.
+const GAME_TEAMS={BIBFORTUNA:"Jabba the Hutt|Krrsantan|Boushh (Leia Organa)|Skiff Guard (Lando Calrissian)"};
 
 // How ready a teammate is, 0 to 1. R7 is the level the rest of this tab aims for.
 function invReady(u){
@@ -8061,26 +8110,37 @@ function invReady(u){
   if(u.relic>0)return 0.6;
   return u.gear>=10?0.35:0.15;
 }
-// The squad for this unit that the player is closest to fielding, from the top Grand
-// Arena squads and the game's own suggestions.
+// Units whose ability text gives them their big bonuses when they start with no allies (Wampa,
+// Fulcrum) or that EA describes as a solo unit (Rotta). They need no teammates.
+const INV_SOLO=new Set(['Wampa','Ahsoka Tano (Fulcrum)','Rotta the Hutt'].map(n=>roiNorm(n)));
+// Units whose big bonuses need exactly one ally. Darth Bane's Rule of 2: one other ally, and it's Sith.
+const INV_PAIR={DARTHBANE:{what:'Sith',ids:'SITHPALPATINE|DARTHJARJAR|DARKREY|DARTHMALGUS|DARTHMALAK|DARTHNIHILUS|YODADSV|DARTHTALON|LORDVADER|STRANGER|MAUL|DARTHREVAN|DARTHSIDIOUS|SITHTROOPER|FOSITHTROOPER|DARTHTRAYA|VADER|COUNTDOOKU|VADERDUELSEND|SITHASSASSIN|EMPERORPALPATINE|THERONIN|DARTHSION|BASTILASHANDARK|SAVAGEOPRESS|SITHMARAUDER'.split('|')}};
+// The unit's best team by results, whether or not the player is close to it, and how much of it they have.
 function invBestTeam(name,id,idx){
-  const squads=[];
-  GAC_SQUADS.rows.forEach(([units])=>{
-    const list=units.split('|');
-    if(list.some(n=>roiNorm(n)===roiNorm(name)))squads.push(list.filter(n=>roiNorm(n)!==roiNorm(name)).map(n=>({name:n,u:roiUnit(n,idx)})));
-  });
-  (CQ_SQUADS[id]||[]).forEach(q=>squads.push(q.split('|').map(i=>({name:CQ_SQUAD_NAMES[i]||i,u:rp_roster[i]||null}))));
-  let best=null;
-  squads.forEach(mates=>{
-    // A pair counts as out of three, so a two-unit squad can't look complete on one teammate.
-    const fit=mates.reduce((a,m)=>a+invReady(m.u),0)/Math.max(3,mates.length);
-    if(!best||fit>best.fit)best={fit,mates};
-  });
-  return best;
+  if(INV_SOLO.has(roiNorm(name)))return{fit:1,ready:1,count:0,mates:[],solo:true};
+  if(INV_PAIR[id]){
+    const own=INV_PAIR[id].ids.filter(i=>rp_roster[i]).map(i=>({name:rp_roster[i].name||i,u:rp_roster[i]})).sort((a,b)=>invReady(b.u)-invReady(a.u));
+    const m=own[0]||{name:`another ${INV_PAIR[id].what}`,u:null},ok=invMateReady(m)?1:0;
+    return{fit:invReady(m.u),ready:ok,count:ok,mates:[m],pair:INV_PAIR[id].what};
+  }
+  const k=roiNorm(name),row=GAC_TEAMS.rows.find(([units])=>units.split('|').some(n=>roiNorm(n)===k));
+  const list=row?row[0].split('|'):GAME_TEAMS[id]?GAME_TEAMS[id].split('|'):null;
+  if(!list)return null;
+  const mates=list.filter(n=>roiNorm(n)!==k).map(n=>({name:n,u:roiUnit(n,idx)}));
+  const count=mates.filter(invMateReady).length;
+  return{fit:mates.reduce((a,m)=>a+invReady(m.u),0)/mates.length,ready:count/mates.length,count,mates,lead:list[0],row};
 }
+// Ready means R5 or higher, or a Galactic Legend.
+const invMateReady=m=>invReady(m.u)>=0.85;
+// The main factor in the ranking: the share of teammates ready. With none ready a unit keeps
+// only 5% of its worth. No team on file counts as half ready.
+const invTeamFactor=t=>0.05+0.95*Math.pow(t?t.ready:0.5,1.5);
 function invTeamReason(t){
-  const ready=t.mates.filter(m=>invReady(m.u)>=0.85),rest=t.mates.filter(m=>invReady(m.u)<0.85);
-  return `Your closest team for it: ${ready.length} of ${t.mates.length} teammates ready${ready.length?` (${ready.map(m=>m.name).join(', ')})`:''}${rest.length?`. Still to build: ${rest.map(m=>`${m.name} (${roiState(m.u)})`).join(', ')}`:''}`;
+  if(t.solo)return 'Made to fight alone, so it needs no teammates';
+  if(t.pair)return `Needs no full team, just one other ${t.pair}: ${t.count?`${t.mates[0].name} is ready`:`your closest is ${t.mates[0].name} (${roiState(t.mates[0].u)})`}`;
+  const ready=t.mates.filter(invMateReady),rest=t.mates.filter(m=>!invMateReady(m));
+  const src=t.row?`Best Grand Arena team: ${t.lead}'s squad, ${t.row[1]==='o'?'winning':'holding'} ${t.row[2]}% over ${roiFmt(t.row[3])} battles`:`No listed Grand Arena team, so this uses the game's suggested ${t.lead} squad`;
+  return `${src}. ${ready.length} of ${t.mates.length} teammates ready${ready.length?` (${ready.map(m=>m.name).join(', ')})`:''}${rest.length?`. Still to build: ${rest.map(m=>`${m.name} (${roiState(m.u)})`).join(', ')}`:''}`;
 }
 
 function invCompute(){
@@ -8095,8 +8155,8 @@ function invCompute(){
     const un=c.reasons.find(r=>/^(Needed for|Leads to|Last piece)/.test(r.t));
     return{v:(c.parts.unlock||0)+(c.parts.events||0),why:un?[un.t]:[]};
   };
-  // Worth of a unit to this player: Grand Arena strength scaled by how ready its team is.
-  const worth=(g,team)=>(5+30*g*(team?0.2+0.8*team.fit:0.5))*W.gac;
+  const worth=g=>(5+30*g)*W.gac;
+  const teamText=t=>t?invTeamReason(t):'No team on file for it, so it counts as half ready';
   let kitUnknown=false;
   const tierText=e=>e&&e.tier?`${e.tier} tier on swgoh.gg's Grand Arena list${e.tierOne?' (5v5 or 3v3 only)':''}. `:"No tier on swgoh.gg's Grand Arena list, so it sits below units that have one. ";
   const gacReason=(e,name,id)=>tierText(e)+usedReason(e,name,id);
@@ -8125,7 +8185,7 @@ function invCompute(){
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
     const team=invBestTeam(c.name,c.id,idx),need=needs(c.name);
     items.push({name:c.name,id:c.id,tiered:!!(e&&e.tier),kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
-      score:(worth(g,team)+need.v)/(2+est.weeks),why:[...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,c.name,c.id),where]});
+      team,score:invTeamFactor(team)*(worth(g)+need.v)/(2+est.weeks),why:[teamText(team),...need.why,gacReason(e,c.name,c.id),where]});
   });
 
   // 2. Units they own that matter in Grand Arena, plus every Conquest character.
@@ -8155,7 +8215,7 @@ function invCompute(){
     if(omis.length)todo.push(`${omis.length} Grand Arena omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
     const team=invBestTeam(name,id,idx),need=build>0?needs(name):{v:0,why:[]};
     items.push({name:u.name||name,id,tiered:!!(e&&e.tier),kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
-      score:(worth(g,team)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,name,id)]});
+      team,score:invTeamFactor(team)*(worth(g)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),teamText(team),...need.why,gacReason(e,name,id)]});
   });
   // Units with no tier always go below units that have one, whatever they score.
   items.sort((a,b)=>b.tiered-a.tiered||b.score-a.score);
@@ -8198,13 +8258,13 @@ function inv_leaveShards(){
 const invWeeks=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
 const invLive=x=>x.weeks>0?`${invWeeks(x.weeks)} left`:'ready to unlock';
 function invMeta(x){
-  return `${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${invLive(x)}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}`;
+  return `${x.team?`<b>${x.team.solo?'No teammates needed':`${x.team.count}/${x.team.mates.length} teammate${x.team.mates.length===1?'':'s'} ready`}</b> · `:''}${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${invLive(x)}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}`;
 }
 
 function inv_render(){
   const box=document.getElementById('inv-list'),bar=document.getElementById('inv-controls');
   if(!box||!bar)return;
-  document.getElementById('inv-data-note').textContent=`Grand Arena squads: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, read ${GAC_SQUADS.read}. Tiers: swgoh.gg Unit Tier List, Kyber league, Seasons ${GAC_TIERS.seasons}, copied ${GAC_TIERS.read}. Both are saved copies, not live.`;
+  document.getElementById('inv-data-note').textContent=`Grand Arena squads: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, read ${GAC_SQUADS.read}. Tiers: swgoh.gg Unit Tier List, Kyber league, Seasons ${GAC_TIERS.seasons}, copied ${GAC_TIERS.read}. Best teams: swgoh.gg 5v5 Squad Tier List, Kyber league, Season ${GAC_TEAMS.season}, copied ${GAC_TEAMS.read}. All are saved copies, not live.`;
   if(!Object.keys(rp_roster).length){
     bar.innerHTML='';document.getElementById('inv-stage').textContent='';
     box.innerHTML=`<div class="roi-empty">Fetch your roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab first, then come back here.</div>`;
