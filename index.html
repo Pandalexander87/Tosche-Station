@@ -8020,7 +8020,7 @@ function invCompute(){
       :phase==='second'?`Second Conquest reward until about ${last(6)}, then not available until Proving Grounds`
       :phase==='proving'?(c.start<=CQ_PG_CONFIRMED?'In Proving Grounds: about 20 shards every 4 weeks':'Due in Proving Grounds about now, but not confirmed in the game data yet')
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
-    items.push({name:c.name,id:c.id,kind:'locked',cq:true,have,need:c.need,runs:est.runs,weeks:est.weeks,
+    items.push({name:c.name,id:c.id,kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
       score:(20*W.unlock+20*g*W.gac)/(2+est.weeks),why:[gacReason(e,c.name,c.id),where]});
   });
 
@@ -8089,7 +8089,7 @@ function inv_render(){
       <div class="roi-rank">${i+1}</div>
       <div class="roi-main">
         <div class="roi-name">${escHtml(x.name)}${x.cq?' <span class="roi-tag">Conquest</span>':''}</div>
-        <div class="roi-meta">${x.kind==='locked'?`Not unlocked · ${x.have}/${x.need} shards · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${x.weeks>0?wk(x.weeks)+' left':'ready to unlock'}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}</div>
+        <div class="roi-meta">${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${x.weeks>0?wk(x.weeks)+' left':'ready to unlock'}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}</div>
         <ul class="roi-why">${x.why.map(w=>`<li>${escHtml(w)}</li>`).join('')}</ul>
         ${x.kind==='locked'?`<label class="inv-shards">Shards you have: <input type="number" inputmode="numeric" min="0" max="${x.need}" value="${x.have}" onchange="inv_setShards('${x.id}',this.value)"> of ${x.need}</label>`:''}
       </div>
