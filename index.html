@@ -1209,6 +1209,27 @@ const GL_REQ_MAPS={
 
     "Rey\'s Millennium Falcon": "Pirate King Hondo S7"
 
+  },
+
+  // ── The Mandalorian and Grogu (GL, released 28 Oct 2026) ──
+  // Final requirements: swgoh.gg journey guide GLMANDOGROGU + EA forum post (Oct 2026), read 1 Jan 2027
+  "Mando & Grogu": {
+    "The Mandalorian": "Mando & Grogu R10",
+    "R5-D4": "Mando & Grogu R9",
+    "Greef Karga": "Mando & Grogu R7",
+    "Rotta the Hutt": "Mando & Grogu R6",
+    "IG-11": "Mando & Grogu R9",
+    "Captain Carson Teva": "Mando & Grogu R7",
+    "Zeb Orrelios (New Republic Pilot)": "Mando & Grogu R7",
+    "Colonel Ward": "Mando & Grogu R7",
+    "Boba Fett, Scion of Jango": "Mando & Grogu R9",
+    "Jedi Knight Luke Skywalker": "Mando & Grogu R8",
+    "Grogu & Anzellans": "Mando & Grogu R7",
+    "The Mandalorian (Beskar Armor)": "Mando & Grogu R10",
+    "Mercenary Guard Droid (B1)": "Mando & Grogu R7",
+    "Adelphi Ranger": "Mando & Grogu R7",
+    "IG-12 & Grogu": "Mando & Grogu R10",
+    "Snowtrooper Commander": "Mando & Grogu R8"
   }
 
 };
@@ -1780,7 +1801,7 @@ const JG_UNLOCK={
 
   "Paz Vizsla":                     ["Bo-Katan Mandalor"],
 
-  "IG12":                  ["Bo-Katan Mandalor"],
+  "IG-12 & Grogu":         ["Bo-Katan Mandalor"],
 
   "Kelleran Beq":                   ["Bo-Katan Mandalor"],
 
@@ -1864,8 +1885,32 @@ const JG_UNLOCK={
   "IG-2000":                        ["Executor"],
   "Imperial TIE Fighter":           ["Executor"],
   "Imperial TIE Bomber":            ["Executor"],
-
 };
+// ── JG_UNLOCK fix-ups (Jan 2027) ──
+// Some names appear twice in the literal above, and in a JS object the later key wins, so their
+// first journey was silently lost. addJG() appends instead of overwriting.
+function addJG(ev,names){names.forEach(n=>{const a=JG_UNLOCK[n]||(JG_UNLOCK[n]=[]);if(!a.includes(ev))a.push(ev);});}
+addJG("Chewbacca JG",["Boba Fett","Bossk","Dengar","IG-88"]);
+addJG("Jedi Knight Luke Skywalker",["Darth Vader"]);
+addJG("Thrawn",["Hera Syndulla"]);addJG("Emperor Palp",["Hera Syndulla"]);
+addJG("Grand Master Yoda",["Ahsoka Tano (Snips)"]);
+addJG("Profundity",["Dash Rendar"]);
+// ── Journeys missing from the March 2026 build (swgoh.gg journey guides, read 1 Jan 2027) ──
+// Rotta the Hutt — "Champion of the Pit" (Tier IV): all six at R6
+addJG("Rotta the Hutt",["R5-D4","Zeb Orrelios (New Republic Pilot)","Colonel Ward","Captain Carson Teva","Grogu & Anzellans","Snowtrooper Commander"]);
+// Cassian Andor (Undercover) — "The Price of Hope" (Tier IV): all six at R6
+addJG("Cassian (Undercover)",["Cinta Kaz","Dedra Meero","Kleya Marki","Major Partagaz","Vel Sartha","KX Security Droid"]);
+// Maul (Hate-Fueled) — "Web of Hate" (Tier IV): all six at R6
+addJG("Maul (Hate-Fueled)",["Stormtrooper Luke","IG-90","Yoda & Chewie","Asajj Ventress (Dark Disciple)","Inquisitor Barriss","Darth Vader (Duel's End)"]);
+// Darth Jar Jar — "Terrible Tings" (Tier IV): all six at R6
+addJG("Darth Jar Jar",["Mara Jade Skywalker","The Ronin","Starkiller (Luke Concept)","Stormtrooper (Concept)","Jaxxon","Yoda (Dark Side Vision)"]);
+// Doctor Aphra — "Rogue Archaeologist" (Tier III): all four at R5
+addJG("Doctor Aphra",["Hondo Ohnaka","0-0-0","BT-1","Sana Starros"]);
+// The Mandalorian (Beskar Armor) — Tier II: 7★ only (no gear or relic floor)
+addJG("Mando (Beskar Armor)",["The Mandalorian","IG-11","Cara Dune","Greef Karga","Kuiil"]);
+// Chimaera — Tier II fleet journey: Ghost and Phantom II at 7★ (plus two other Rebel ships of your choice)
+addJG("Chimaera",["Ghost","Phantom II"]);
+
 
 // ════════════════════════════════════════════════════════════
 
@@ -2749,7 +2794,7 @@ const ZETA_TIERS={
 
   "IG-11":[{t:3,z:"Child's Favor"}],
 
-  "IG12":[{t:3,z:"Yes. Yes. Yes."}],
+  "IG-12 & Grogu":[{t:3,z:"Yes. Yes. Yes."}],
 
   "Imperial Probe Droid":[{t:3,z:"Imperial Logistics"}],
 
@@ -3649,7 +3694,7 @@ const D=[
 
  o:[{t:"S",m:"GAC",x:"There is Much Conflict in You — Beskar GAC"}]},
 
-{n:"Dr. Aphra",s:"Scoundrel / Droid — Conquest",jg:0,lst:0,cq:1,r:0,gac:"APHRA",
+{n:"Dr. Aphra",s:"Scoundrel / Droid — Rogue Archaeologist journey",jg:1,lst:0,cq:1,r:0,gac:"APHRA",
 
  ship:0,sbp:0,ab:0,raid:0,
 
@@ -3976,9 +4021,85 @@ const D=[
  ship:"Havoc Marauder",sbp:"Bad Batch faction",ab:0,raid:0,o:[]},
 
 {n:"First Order TIE Pilot",s:"First Order — SLKR req R3",jg:0,lst:0,cq:0,r:3,gac:"SLKR_FO",
-
  ship:"First Order TIE Fighter",sbp:"First Order faction",ab:"Places of Power",raid:0,o:[]},
-
+// ── JAN 2027 ADDITIONS: units for the Mando & Grogu GL and the 2026 journeys (swgoh.gg, read 1 Jan 2027) ──
+// New Republic era (Rotta journey at R6, then the Mando & Grogu GL)
+{n:"Rotta the Hutt",s:"Hutt Cartel — Champion of the Pit journey unlock",jg:1,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"R5-D4",s:"New Republic / Droid — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Captain Carson Teva",s:"New Republic / Rebel — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Zeb Orrelios (New Republic Pilot)",s:"New Republic — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Colonel Ward",s:"New Republic — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Grogu & Anzellans",s:"Mandalorian / New Republic — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Snowtrooper Commander",s:"Imperial Remnant — Rotta journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Boba Fett, Scion of Jango",s:"Bounty Hunter — Mando & Grogu GL req",jg:0,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"The Mandalorian (Beskar Armor)",s:"Mandalorian — Mando (Beskar Armor) journey unlock",jg:1,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"IG-12 & Grogu",s:"Mandalorian — Bo-Katan (Mand'alor) R7 and GL req",jg:0,lst:0,cq:0,r:7,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Mercenary Guard Droid (B1)",s:"Mercenary / Hutt Cartel — Mando & Grogu GL req",jg:0,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Adelphi Ranger",s:"New Republic / Rebel — Mando & Grogu GL req",jg:0,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+// Cassian Andor (Undercover) journey — all R6
+{n:"Cassian Andor (Undercover)",s:"Rebel — The Price of Hope journey unlock",jg:1,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Cinta Kaz",s:"Rebel — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Dedra Meero",s:"Empire — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Kleya Marki",s:"Rebel — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Major Partagaz",s:"Empire — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Vel Sartha",s:"Rebel — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"KX Security Droid",s:"Empire / Droid — Cassian (Undercover) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+// Maul (Hate-Fueled) journey — all R6
+{n:"Maul (Hate-Fueled)",s:"Dark Side — Web of Hate journey unlock",jg:1,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Stormtrooper Luke",s:"Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"IG-90",s:"Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Yoda & Chewie",s:"Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Asajj Ventress (Dark Disciple)",s:"Bounty Hunter / Nightsister — Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Inquisitor Barriss",s:"Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Darth Vader (Duel's End)",s:"Maul (Hate-Fueled) journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+// Darth Jar Jar journey (reimagined legends) — all R6
+{n:"Darth Jar Jar",s:"Sith — Terrible Tings journey unlock",jg:1,lst:0,cq:0,r:0,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Mara Jade Skywalker",s:"Jedi / New Republic — Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"The Ronin",s:"Sith — Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Starkiller (Luke Concept)",s:"Rebel — Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Stormtrooper (Concept)",s:"Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Jaxxon",s:"Mercenary / Smuggler — Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Yoda (Dark Side Vision)",s:"Sith — Darth Jar Jar journey R6",jg:0,lst:0,cq:0,r:6,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+// Doctor Aphra journey — all R5
+{n:"BT-1",s:"Droid — Doctor Aphra journey R5",jg:0,lst:0,cq:0,r:5,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"0-0-0",s:"Droid — Doctor Aphra journey R5",jg:0,lst:0,cq:0,r:5,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
+{n:"Sana Starros",s:"Scoundrel / Smuggler — Doctor Aphra journey R5",jg:0,lst:0,cq:0,r:5,gac:0,
+ ship:0,sbp:0,ab:0,raid:0,o:[]},
 ];
 
 // ════════════════════════════════════════════════════════════
@@ -4960,7 +5081,7 @@ const DEFID = {
 
   "IG-11":"IG11",
 
-  "IG12":"IG12",
+  "IG-12 & Grogu":"IG12",
 
   "IG-2000":"IG2000",
 
@@ -5264,8 +5385,26 @@ const DEFID = {
   "Zaalbar":"ZAALBAR",
   "Zeb Orrelios":"ZEBORRELIOS",
 
-  "Zam Wesell":"ZAMWESELL"
-
+  "Zam Wesell":"ZAMWESELL",
+  // ── Added Jan 2027 (base ids from swgoh.gg unit pages / API, and journey-guide URLs) ──
+  // Galactic Legend unlock units (needed so an unlocked GL shows as complete)
+  "Jedi Master Luke Skywalker":"GRANDMASTERLUKE","Sith Eternal Emperor":"SITHPALPATINE",
+  "Jedi Master Kenobi":"JEDIMASTERKENOBI","Lord Vader":"LORDVADER","Jabba the Hutt":"JABBATHEHUTT",
+  "Leia Organa":"GLLEIA","Ahsoka Tano":"GLAHSOKATANO","Pirate King Hondo Ohnaka":"GLHONDO",
+  "The Mandalorian and Grogu":"GLMANDOGROGU",
+  // Journey unlock units that had no id
+  "Leviathan":"CAPITALLEVIATHAN","Grand Inquisitor":"GRANDINQUISITOR","Jar Jar Binks":"JARJARBINKS",
+  "Baylan Skoll":"BAYLANSKOLL","Jedi Knight Cal Kestis":"JEDIKNIGHTCAL","Jedi Master Mace Windu":"JEDIMASTERMACEWINDU",
+  "Rotta the Hutt":"RACCOON","Cassian Andor (Undercover)":"CASSIANUNDERCOVER","Maul (Hate-Fueled)":"MAULHATEFUELED",
+  "Darth Jar Jar":"DARTHJARJAR","Dr. Aphra":"DOCTORAPHRA",
+  // Requirement units
+  "R5-D4":"R5D4","Captain Carson Teva":"CARSONTEVA","Zeb Orrelios (New Republic Pilot)":"RANGERZEB",
+  "Colonel Ward":"BISHOP","Boba Fett, Scion of Jango":"BOBAFETTSCION","Grogu & Anzellans":"GOPHERANTS",
+  "Mercenary Guard Droid (B1)":"B1MERCDROID","Adelphi Ranger":"ADELPHIRANGER","Snowtrooper Commander":"REMNANTSNOWCOMMANDER",
+  "Mara Jade Skywalker":"MARAJADESKYWALKER","The Ronin":"THERONIN","Starkiller (Luke Concept)":"LUKESTARKILLER",
+  "Stormtrooper (Concept)":"STORMTROOPERCONCEPT","Jaxxon":"JAXXON","Yoda (Dark Side Vision)":"YODADSV",
+  "BT-1":"BT1","Sana Starros":"SANASTARROS",
+  "Magnaguard":"MAGNAGUARD","Plo Koon's Jedi Starfighter":"BLADEOFDORIN","Jedi Consular's Starfighter":"JEDISTARFIGHTERCONSULAR"
 };
 
 function parseRelicNeeded(label){
@@ -5395,8 +5534,8 @@ function buildUnlockTargets(){
 
     "GLO":"Leia Organa","AT":"Ahsoka Tano",
 
-    "Pirate King Hondo":"Pirate King Hondo Ohnaka"
-
+    "Pirate King Hondo":"Pirate King Hondo Ohnaka",
+    "Mando & Grogu":"The Mandalorian and Grogu"
   };
 
   for(const[glKey,reqMap] of Object.entries(GL_REQ_MAPS)){
@@ -5457,7 +5596,7 @@ function buildUnlockTargets(){
 
     "Starkiller":{"Mara Jade, The Emperor's Hand":5,"Darth Talon":5,"Dash Rendar":5,"Kyle Katarn":5},
 
-    "Bo-Katan Mandalor":{"The Mandalorian (Beskar Armor)":7,"Paz Vizsla":7,"IG12":7,"Kelleran Beq":7},
+    "Bo-Katan Mandalor":{"The Mandalorian (Beskar Armor)":7,"Paz Vizsla":7,"IG-12 & Grogu":7,"Kelleran Beq":7},
 
     "Jedi Knight Luke Skywalker":{"Commander Luke Skywalker":3,"Rebel Officer Leia Organa":3,"Captain Han Solo":3,"Chewbacca":3,"C-3PO":3,"Lando Calrissian":3,"Hermit Yoda":3,"Darth Vader":3,"Wampa":3},
 
@@ -5469,6 +5608,13 @@ function buildUnlockTargets(){
 
     "Jar Jar Binks":{"Boss Nass":5,"Captain Tarpals":5,"Gungan Boomadier":5,"Gungan Phalanx":5},
 
+    // Jan 2027 journeys. A string "S7" means 7★ only (no gear or relic floor).
+    "Rotta the Hutt":{"R5-D4":6,"Zeb Orrelios (New Republic Pilot)":6,"Colonel Ward":6,"Captain Carson Teva":6,"Grogu & Anzellans":6,"Snowtrooper Commander":6},
+    "Cassian (Undercover)":{"Cinta Kaz":6,"Dedra Meero":6,"Kleya Marki":6,"Major Partagaz":6,"Vel Sartha":6,"KX Security Droid":6},
+    "Maul (Hate-Fueled)":{"Stormtrooper Luke":6,"IG-90":6,"Yoda & Chewie":6,"Asajj Ventress (Dark Disciple)":6,"Inquisitor Barriss":6,"Darth Vader (Duel's End)":6},
+    "Darth Jar Jar":{"Mara Jade Skywalker":6,"The Ronin":6,"Starkiller (Luke Concept)":6,"Stormtrooper (Concept)":6,"Jaxxon":6,"Yoda (Dark Side Vision)":6},
+    "Doctor Aphra":{"Hondo Ohnaka":5,"0-0-0":5,"BT-1":5,"Sana Starros":5},
+    "Mando (Beskar Armor)":{"The Mandalorian":"S7","IG-11":"S7","Cara Dune":"S7","Greef Karga":"S7","Kuiil":"S7"},
     "Darth Malak":{"Jedi Knight Revan":0,"Bastila Shan":0,"Jolee Bindo":0,"t3_m4":0,"Mission Vao":0,"Zaalbar":0,"Darth Revan":0,"Bastila Shan (Fallen)":0,"HK-47":0,"Canderous Ordo":0,"Carth Onasi":0,"Juhani":0},
 
   };
@@ -5501,8 +5647,7 @@ function buildUnlockTargets(){
 
    "BTL-B Y-wing Starfighter", "Plo Koon's Jedi Starfighter", 
   
-    "Negotiator", "Endurance", "Rex's ARC-170", 
-    
+    "Negotiator", "Endurance", "Rex's ARC-170", "Phantom II",
   ]);
 
   
@@ -5538,7 +5683,9 @@ function buildUnlockTargets(){
     "Jedi Knight Luke Skywalker":"Jedi Knight Luke Skywalker",
 
     "Executor":"Executor",
-
+    "Rotta the Hutt":"Rotta the Hutt","Cassian (Undercover)":"Cassian Andor (Undercover)",
+    "Maul (Hate-Fueled)":"Maul (Hate-Fueled)","Darth Jar Jar":"Darth Jar Jar",
+    "Doctor Aphra":"Dr. Aphra","Mando (Beskar Armor)":"The Mandalorian (Beskar Armor)","Chimaera":"Chimaera",
   };
 
   for(const[evName,charNames] of Object.entries(jgEvents)){
@@ -5550,8 +5697,14 @@ function buildUnlockTargets(){
     const reqs=charNames.map(charName=>{
 
       const isShip = SHIP_NAMES.has(charName);
-
-      const overrideVal = overrides[charName] || 0;
+      const rawOverride = overrides[charName] || 0;
+      // "S7"-style override: character needs stars only
+      if (!isShip && typeof rawOverride === 'string' && /^S\d$/.test(rawOverride)) {
+        const stars = parseInt(rawOverride.slice(1));
+        return {name: charName, defId: DEFID[charName] || null, neededRelic: stars,
+                isShip: false, starsOnly: true, label: stars + '★'};
+      }
+      const overrideVal = rawOverride;
 
       
 
@@ -6249,8 +6402,7 @@ let gap=0,met=false;
 
 // Ships: compare stars, not relics (ships don't have gear/relic)
 
-if(r.isShip){
-
+if(r.isShip || r.starsOnly){
   met = yourStars >= needed;
 
   gap = met ? 0 : Math.max(0, needed - yourStars);
@@ -6314,8 +6466,9 @@ if (window.debugGapCounter < 3) {
 
 }
 
-const pct=totalNeeded>0?Math.round((totalHave/totalNeeded)*100):100;
-
+let pct=totalNeeded>0?Math.round((totalHave/totalNeeded)*100):100;
+// Rounding could show "100% complete" next to "1 levels remaining" (seen on the JML card).
+if(totalGap>0 && pct>=100) pct=99;
 return{reqs,totalGap,pct};
 
 }
@@ -6450,8 +6603,7 @@ const reqRows=gap.reqs.map(r=>{
 
   let yourStr;
 
-  if(r.isShip){
-
+  if(r.isShip || r.starsOnly){
     yourStr = r.yourRelic<0 ? 'Not owned' : `${r.yourStars}★`;
 
   }else{
@@ -6488,8 +6640,7 @@ const reqRows=gap.reqs.map(r=>{
 
   // Ships need stars, characters need 7★ + gear/relic
 
-  const needStr = r.isShip 
-
+  const needStr = (r.isShip || r.starsOnly)
     ? `${r.neededRelic}★` 
 
     : (r.neededRelic===0 ? '7★ G12+' : '7★ R'+r.neededRelic);
@@ -6707,7 +6858,7 @@ const PG_PHASES = {
   beginner: {
     label:"Beginner", gp:"0 – 4M GP", icon:"🟢", cls:"beginner",
     stats:[{v:"1–2",l:"Target GLs"},{v:"3",l:"Cap Ships"},{v:"~15",l:"Key Farms"}],
-    summary:"The Skywalker Triangle dominates this phase. The goal is your first GL — either Jabba or GLO — while simultaneously building the Executor fleet and unlocking C-3PO and Chewbacca legendaries. The LST anniversary quest removes most shard farming from this phase.",
+    summary:"The Skywalker Triangle dominates this phase. The goal is your first GL — either Jabba or GLO — while simultaneously building the Executor fleet and unlocking C-3PO and Chewbacca legendaries. The LST anniversary quest removes most shard farming from this phase. New since late 2026: unlock The Mandalorian (Beskar Armor) early — it only needs 7★, and his crew feeds the Mandalorian and Grogu GL later.",
     roiPrinciple:"Han Solo, Boush and Boba feed <strong>three GLs and two capital ships</strong> at the same time — the highest overlap of any beginner farm in the game.",
     paths:[
       {
@@ -6749,6 +6900,9 @@ const PG_PHASES = {
           {n:9,name:"Ahsoka Tano (Snips)",free:"Chain 2-A",
            reason:"Given free — but AT GL requires her at R9. That is 9 relic levels of materials with zero shard farming. Start relicing on day one and never stop. She will not be ready until end-game but the grind must begin here.",
            tags:["warn","free"],labels:["AT req R9 ⚠","Start NOW"]},
+          {n:10,name:"The Mandalorian + IG-11 + Greef Karga + Cara Dune + Kuiil",free:"Quest 6",
+           reason:"Given free via the LST quest. Only 7★ is needed to unlock The Mandalorian (Beskar Armor) — no gear floor. Since the October 2026 GL, this crew pays off twice more: Mando R10, IG-11 R9 and Greef R7 are Mandalorian and Grogu requirements, and Beskar Mando is needed at R10 there and R7 for Bo-Katan (Mand'alor). Unlock now, relic later.",
+           tags:["jg","gl","free"],labels:["Mando (Beskar) unlock","Mando & Grogu req","LST ✓"]},
         ],
         overlap:{
           label:"Highest overlap characters — farm these first",
@@ -6773,7 +6927,7 @@ const PG_PHASES = {
   mid: {
     label:"Mid Game", gp:"4 – 12M GP", icon:"🟡", cls:"mid",
     stats:[{v:"3–5",l:"Target GLs"},{v:"5+",l:"Cap Ships"},{v:"~25",l:"Key Farms"}],
-    summary:"Three parallel tracks run simultaneously. Empire/SEE comes first — most characters are adjacent to triangle farms already done. JMK runs in parallel anchored by General Kenobi and General Skywalker. JML completes here using Rebel characters already farmed. Profundity becomes accessible as a byproduct. Count Dooku is the single most valuable farm of this entire phase.",
+    summary:"Three parallel tracks run simultaneously. Empire/SEE comes first — most characters are adjacent to triangle farms already done. JMK runs in parallel anchored by General Kenobi and General Skywalker. JML completes here using Rebel characters already farmed. Profundity becomes accessible as a byproduct. Count Dooku is the single most valuable farm of this entire phase. New since 2026: Rotta the Hutt's journey is the best of the new era journeys because all six of its R6 units carry into the Mandalorian and Grogu GL. The other era journeys (Cassian Andor (Undercover), Maul (Hate-Fueled), Darth Jar Jar) each need six R6 units that feed no GL, so treat them as optional.",
     roiPrinciple:"Count Dooku and General Skywalker are the two characters that bridge <strong>every mid-game path into end-game</strong> — farming both means three future GLs cost significantly less.",
     paths:[
       {
@@ -6897,13 +7051,46 @@ const PG_PHASES = {
           {label:"New farms needed",val:3,max:10,color:"#33ee66"},
           {label:"Wedge/Biggs dual payoff",val:2,max:2,color:"#cc44ff"},
         ]
+      },
+      {
+        name:"Rotta the Hutt — New Republic Down Payment", icon:"🐛", roi:"A",
+        why:"Rotta's journey (Champion of the Pit) needs six New Republic-era units at R6: R5-D4, Zeb (New Republic Pilot), Colonel Ward, Captain Carson Teva, Grogu & Anzellans and Snowtrooper Commander. Every one of them, plus Rotta himself, is a Mandalorian and Grogu GL requirement at R6–R9. No relic spent here is wasted — it is the first third of the newest GL. The other 2026 era journeys need the same R6 investment but feed no GL.",
+        unlocks:[
+          {icon:"🗺",name:"Rotta the Hutt",type:"jg"},
+          {icon:"👑",name:"Mandalorian & Grogu (GL) — head start",type:"gl"},
+        ],
+        farms:[
+          {n:1,name:"R5-D4",free:false,
+           reason:"R6 for Rotta, then R9 for the Mandalorian and Grogu — the highest relic floor in this group. Start him first so the gap to R9 stays short.",
+           tags:["jg","gl"],labels:["Rotta R6","Mando & Grogu R9"]},
+          {n:2,name:"Captain Carson Teva + Zeb (New Republic Pilot) + Colonel Ward",free:false,
+           reason:"All three are R6 for Rotta and R7 for the GL — one relic level apart. Carson Teva leads CG's example New Republic squad.",
+           tags:["jg","gl"],labels:["Rotta R6","Mando & Grogu R7"]},
+          {n:3,name:"Grogu & Anzellans + Snowtrooper Commander",free:false,
+           reason:"R6 for Rotta, then R7 and R8 for the GL. Snowtrooper Commander is the odd one out (Imperial Remnant) but still required.",
+           tags:["jg","gl"],labels:["Rotta R6","GL R7 / R8"]},
+        ],
+        overlap:{
+          label:"Carries straight into the Mandalorian and Grogu GL",
+          chars:[
+            {n:"R5-D4",hot:true},{n:"Captain Carson Teva",hot:true},
+            {n:"Zeb (New Republic Pilot)"},{n:"Colonel Ward"},
+            {n:"Grogu & Anzellans"},{n:"Snowtrooper Commander"},
+            {n:"Rotta the Hutt",hot:true},
+          ]
+        },
+        roiBreakdown:[
+          {label:"Journey units reused by a GL",val:6,max:6,color:"#f5c842"},
+          {label:"GL requirements pre-loaded",val:7,max:16,color:"#cc44ff"},
+          {label:"Journey unlocks",val:1,max:4,color:"#4488ff"},
+        ]
       }
     ]
   },
   end: {
     label:"End Game", gp:"12M+ GP", icon:"🟣", cls:"end",
-    stats:[{v:"7–10",l:"Target GLs"},{v:"8+",l:"Cap Ships"},{v:"3",l:"Key Farms"}],
-    summary:"The end-game GL cluster is SLKR, Rey and Pirate King. SLKR comes first — First Order characters are clean isolated farms. Rey second since BB-8 and Rey JT are already done. Pirate King last since almost every requirement is already at the right relic level from previous phases. Leviathan and AT complete here as the long background grinds finally pay off.",
+    stats:[{v:"7–11",l:"Target GLs"},{v:"8+",l:"Cap Ships"},{v:"3",l:"Key Farms"}],
+    summary:"The end-game GL cluster is SLKR, Rey and Pirate King. SLKR comes first — First Order characters are clean isolated farms. Rey second since BB-8 and Rey JT are already done. Pirate King last since almost every requirement is already at the right relic level from previous phases. Leviathan and AT complete here as the long background grinds finally pay off. The Mandalorian and Grogu (Oct 2026) slots in after Pirate King: Rotta's crew is already at R6 from the mid game and Jedi Knight Luke is already R7 from JML.",
     roiPrinciple:"Pirate King has the highest effective ROI of any end-game GL — <strong>seven of sixteen requirements are already at the correct relic level</strong> from previous phases. The only new R9 is Hondo himself.",
     paths:[
       {
@@ -6999,6 +7186,43 @@ const PG_PHASES = {
           {label:"Genuinely new R9 farms",val:1,max:5,color:"#cc44ff"},
           {label:"New farms total",val:2,max:10,color:"#33ee66"},
           {label:"Effective new investment",val:1,max:4,color:"#4488ff"},
+        ]
+      },
+      {
+        name:"The Mandalorian and Grogu — This Is Their Way", icon:"🪖", roi:"A",
+        why:"The newest GL (October 2026) and the heaviest: three R10s (The Mandalorian, Mando (Beskar Armor), IG-12 & Grogu) and four R9s. What makes it good value is the overlap — six of the sixteen are already at R6 from Rotta's journey, Rotta himself is a seventh, Jedi Knight Luke is already R7 from JML and only needs R8, and the Mandalorian crew was unlocked for free in the beginner phase. Bo-Katan (Mand'alor) needs Beskar Mando and IG-12 at R7, so do that journey on the way up.",
+        unlocks:[
+          {icon:"👑",name:"The Mandalorian and Grogu (GL)",type:"gl"},
+          {icon:"🗺",name:"Bo-Katan (Mand'alor) — on the way",type:"jg"},
+        ],
+        farms:[
+          {n:1,name:"The Mandalorian + Mando (Beskar Armor) to R10",free:"Quest 6",
+           reason:"The two biggest grinds in the path — both R10. Classic Mando is free via LST; Beskar Mando was unlocked at 7★ in the beginner phase. Start relicing them as soon as Pirate King is done.",
+           tags:["gl","warn"],labels:["GL req R10","Biggest grind ⚠"]},
+          {n:2,name:"IG-12 & Grogu to R10",free:false,
+           reason:"R7 for Bo-Katan (Mand'alor), then R10 for the GL. Taking him through Bo-Katan first gives a journey unlock on the way.",
+           tags:["jg","gl"],labels:["Bo-Katan R7","GL req R10"]},
+          {n:3,name:"Boba Fett, Scion of Jango + IG-11 + R5-D4 to R9",free:false,
+           reason:"The three R9s. R5-D4 is already R6 from Rotta's journey and IG-11 is already unlocked from the Mandalorian crew, so Boba Scion is the only one starting from nothing.",
+           tags:["gl"],labels:["GL req R9"]},
+          {n:4,name:"Mercenary Guard Droid (B1) + Adelphi Ranger",free:false,
+           reason:"The two newest requirements (October–November 2026), both R7. No other overlap yet, so farm them last.",
+           tags:["gl"],labels:["GL req R7"]},
+        ],
+        overlap:{
+          label:"Already at or near the required relic from previous phases",
+          chars:[
+            {n:"Jedi Knight Luke Skywalker",hot:true},{n:"Rotta the Hutt",hot:true},
+            {n:"R5-D4"},{n:"Captain Carson Teva"},{n:"Colonel Ward"},
+            {n:"Zeb (New Republic Pilot)"},{n:"Grogu & Anzellans"},
+            {n:"Snowtrooper Commander"},{n:"Greef Karga",free:true},{n:"IG-11",free:true},
+          ]
+        },
+        roiBreakdown:[
+          {label:"Reqs pre-loaded by Rotta + JML",val:8,max:16,color:"#f5c842"},
+          {label:"R10 grinds",val:3,max:3,color:"#ff5555"},
+          {label:"Free via LST",val:3,max:16,color:"#44aaff"},
+          {label:"Journey unlocks on the way",val:1,max:2,color:"#4488ff"},
         ]
       },
       {
