@@ -209,6 +209,7 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .roi-score{font-size:12px;color:#8a96a3;white-space:nowrap}
 .roi-empty{padding:24px;text-align:center;color:#8a96a3;background:#111820;border-radius:8px}
 .roi-empty a{color:#f5c842}
+.roi-more{align-self:center;margin-top:4px;padding:6px 14px;background:#111820;border:1px solid #1e2a36;border-radius:8px;color:#cfd6dd;cursor:pointer}
 .roi-how{margin-top:14px;color:#8a96a3;font-size:12px;line-height:1.5}
 .roi-how summary{cursor:pointer;color:#cfd6dd}
 @media(max-width:600px){#panel-roi{padding:10px}.roi-card{padding:8px 10px}}
@@ -7566,43 +7567,62 @@ function roiCompute(){
     const g=computeGap(t);
     if(g.pct>=100)return;
     const unmet=g.reqs.filter(r=>!r.met);
-    const base=(t.type==='gl'?12:7)*(0.4+0.6*g.pct/100)*W.unlock;
+    // Judge the unlock as a whole: its value spread over the farm time left for every
+    // missing piece, so each piece scores the unlock's own return (value per week).
+    const isShipReq=r=>!!(r.isShip||r.starsOnly);
+    const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),isShipReq(r),r.name).weeks));
+    // Pieces can be farmed side by side (shards), but relic materials are shared, so the
+    // whole unlock takes about the longest piece plus a third of the rest.
+    const wMax=Math.max(...weeks);
+    const T=wMax+0.33*(weeks.reduce((a,x)=>a+x,0)-wMax);
+    const base=(t.type==='gl'?40:20)*W.unlock;
     const label=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'')+(t.type==='gl'?' (Galactic Legend)':' (journey)');
-    unmet.forEach(r=>{
+    unmet.forEach((r,i)=>{
       const c=get(r.name);
-      if(r.isShip||r.starsOnly)c.isShip=!!r.isShip;
-      c.targetR=Math.max(c.targetR,r.neededRelic||0);
+      if(isShipReq(r))c.isShip=!!r.isShip;
+      c.targetR=Math.max(c.targetR,isShipReq(r)?0:(r.neededRelic||0));
       const last=unmet.length===1;
-      add(c,'unlock',last?base*1.5:base,null,t.type==='gl'?'GL':'Journey');
-      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base,gl:t.type==='gl'});
+      const v=base*(2+weeks[i])/(2+T);
+      add(c,'unlock',v,null,t.type==='gl'?'GL':'Journey');
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v,gl:t.type==='gl',T,n:unmet.length});
     });
   });
 
   // 2. GAC: how often its squads are placed on defense and how often they hold (swgoh.gg).
-  const ownedLeader=n=>{const u=roiUnit(n,idx);return u&&u.stars>=7&&(u.isGL||u.relic>=5);};
+  // A squad led by a GL or journey unit the player hasn't unlocked gives no GAC value yet:
+  // those members already count through the unlock itself.
+  const built=n=>{const u=roiUnit(n,idx);return !!(u&&u.stars>=7&&(u.isGL||u.relic>=5));};
+  const leaderMissing=n=>locked.has(roiNorm(n))&&!built(n);
   let gacMax=1;const gacRaw={};
   GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
-    units.split('|').forEach(n=>{const k=roiNorm(n);gacRaw[k]=(gacRaw[k]||0)+seen*(0.5+hold/100);});
+    units.split('|').forEach(n=>{const k=roiNorm(n);gacRaw[k]=Math.max(gacRaw[k]||0,0)+seen*(0.5+hold/100);});
   });
   Object.values(gacRaw).forEach(v=>{if(v>gacMax)gacMax=v;});
+  const gacUsable={};
   GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
     const list=units.split('|');
     const leader=list[0];
+    if(leaderMissing(leader))return;
+    const nBuilt=list.filter(built).length;
     list.forEach((n,i)=>{
       const c=get(n);
+      const k=roiNorm(c.name);
+      gacUsable[k]=(gacUsable[k]||0)+seen*(0.5+hold/100);
       c.targetR=Math.max(c.targetR,7);
       c.modes.add('GAC');
       c._gacSquads=(c._gacSquads||[]);c._gacSquads.push({leader,seen,hold});
-      // 3. Synergy: it slots into a top squad led by someone the player already has.
-      if(i>0&&ownedLeader(leader)){
-        const v=(seen/10000)*(0.5+hold/100)*2*W.synergy;
-        add(c,'synergy',v,null);
-        const sy=(c._syn=c._syn||{});const e=sy[leader]||(sy[leader]={seen:0,hold:0,v:0});
-        e.seen+=seen;e.hold=Math.max(e.hold,hold);e.v+=v;
-      }
+      // 3. Team value: finishing a squad the player has mostly built, or joining one led by a unit they have.
+      const mu=roiUnit(n,idx);
+      if(mu&&mu.stars>=7&&(mu.isGL||mu.relic>=7))return;
+      const leaderBuilt=i>0&&built(leader);
+      if(!leaderBuilt&&nBuilt<2)return;
+      const v=(seen/10000)*(0.5+hold/100)*2*W.synergy*(0.4+0.15*nBuilt);
+      add(c,'synergy',v,null);
+      const sy=(c._syn=c._syn||{});const e=sy[leader]||(sy[leader]={seen:0,hold:0,v:0,nBuilt:0,leaderBuilt});
+      e.seen+=seen;e.hold=Math.max(e.hold,hold);e.v+=v;e.nBuilt=Math.max(e.nBuilt,nBuilt);
     });
   });
-  Object.entries(gacRaw).forEach(([k,v])=>{
+  Object.entries(gacUsable).forEach(([k,v])=>{
     const c=cand[k];if(!c)return;
     const best=c._gacSquads.sort((a,b)=>b.seen-a.seen)[0];
     c._gacBest=best;
@@ -7614,11 +7634,14 @@ function roiCompute(){
       const u=c._unl.sort((a,b)=>b.v-a.v);const last=u.find(x=>x.last);
       const top=last||u[0];
       const verb=top.gl?'Needed for':'Leads to';
-      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`${verb} ${top.label}, which you're ${top.pct}% of the way to`:`${verb} ${top.label}`);
+      const wk=Math.max(1,Math.round(top.T));
+      let t=last?`Last piece you need for ${top.label}`:`${verb} ${top.label}: ${top.n} pieces left, roughly ${wk} weeks for the whole unlock${top.pct>0?` (${top.pct}% done)`:''}`;
       if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
       c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
     }
-    if(c._syn)Object.entries(c._syn).forEach(([l,e])=>c.reasons.push({v:e.v,t:`Joins your ${l} team, a top GAC defense (seen ${roiFmt(e.seen)} times, holds up to ${e.hold}%)`}));
+    if(c._syn)Object.entries(c._syn).forEach(([l,e])=>c.reasons.push({v:e.v,t:e.leaderBuilt
+      ?`Joins your ${l} team, a top GAC defense (seen ${roiFmt(e.seen)} times, holds up to ${e.hold}%)`
+      :(roiNorm(l)===roiNorm(c.name)?`Leads your ${l} team, ${e.nBuilt} of 5 already built`:`Fills out your ${l} team, ${e.nBuilt} of 5 already built`)+` (a top GAC defense, seen ${roiFmt(e.seen)} times)`}));
   });
   // Zeta/omicron adoption on swgoh.gg (how many players actually apply them).
   Object.values(cand).forEach(c=>{
@@ -7636,10 +7659,41 @@ function roiCompute(){
     if(ch.cq)c.modes.add('Conquest');
   });
 
-  // 5. Player Guide farm list for their stage.
-  const guide=new Set();
-  ((PG_PHASES[stage]||{}).paths||[]).forEach(p=>(p.farms||[]).forEach(f=>guide.add(roiNorm(f.name))));
-  Object.values(cand).forEach(c=>{if(guide.has(roiNorm(c.name)))add(c,'guide',2*W.guide,`On the Player Guide's ${PG_PHASES[stage].label} farm list`);});
+  // 5. Player Guide paths for their stage. Accounts that already own 3 or more GLs
+  // also get the next phase's paths (for example Rey after SLKR).
+  const order=['beginner','mid','end'];
+  const glsOwned=Object.values(rp_roster).filter(u=>u.isGL&&u.stars>=7).length;
+  const phases=[stage];const nx=order[order.indexOf(stage)+1];
+  if(nx&&glsOwned>=3)phases.push(nx);
+  const charNames=chars.map(ch=>ch.n);
+  const guideHits=(str)=>{
+    const parts=String(str).split(' — ');
+    const group=parts.length>1?parts[0].trim():'';
+    const gw=group.split(/\s+/)[0]||'';
+    const tokens=(parts.length>1?parts.slice(1).join(','):parts[0]).split(/,|\+/).map(t=>t.replace(/\bto R\d+.*$/,'').trim()).filter(Boolean);
+    const hits=new Set();
+    const inGroup=ch=>gw&&String(ch.s||'').toLowerCase().includes(gw.toLowerCase());
+    if(group&&!tokens.length)tokens.push('all');
+    tokens.forEach(t=>{
+      const exact=charNames.find(n=>roiNorm(n)===roiNorm(t));
+      if(exact){hits.add(exact);return;}
+      if(/^all\b/i.test(t)&&gw){chars.filter(inGroup).forEach(ch=>hits.add(ch.n));return;}
+      const m=chars.filter(ch=>new RegExp('\\b'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(ch.n)&&(!gw||inGroup(ch)));
+      if(m.length&&m.length<=2)m.forEach(ch=>hits.add(ch.n));
+    });
+    return [...hits];
+  };
+  phases.forEach(ph=>{
+    ((PG_PHASES[ph]||{}).paths||[]).forEach(p=>{
+      const w=(p.roi==='S'?4:p.roi==='A'?3:2)*W.guide;
+      const seen=new Set();
+      (p.farms||[]).forEach(f=>guideHits(f.name).forEach(n=>{
+        if(seen.has(n))return;seen.add(n);
+        const c=get(n);if(c._guided)return;c._guided=true;
+        add(c,'guide',w,`On the Player Guide's ${PG_PHASES[ph].label} path "${p.name.split(' — ')[0]}"`);
+      }));
+    });
+  });
 
   // Say so when a unit's value is GAC alone, so players see why it's worth investing in.
   Object.values(cand).forEach(c=>{
@@ -7679,7 +7733,7 @@ function roi_render(){
   }
   const {list,stage}=roiCompute();
   document.getElementById('roi-stage').textContent=`Weighted for a ${PG_PHASES[stage].label.toLowerCase()} account (${PG_PHASES[stage].gp}).`;
-  const top=list.slice(0,10);
+  const top=list.slice(0,window.roi_showAll?30:10);
   if(!top.length){box.innerHTML='<div class="roi-empty">Nothing left to suggest: everything we track is built.</div>';return;}
   box.innerHTML=top.map((c,i)=>{
     const rs=c.reasons.sort((a,b)=>b.v-a.v).filter((r,j,a)=>a.findIndex(x=>x.t===r.t)===j).slice(0,3);
@@ -7693,7 +7747,7 @@ function roi_render(){
       </div>
       <div class="roi-score" title="Value per farm step">${c.score.toFixed(1)}</div>
     </div>`;
-  }).join('');
+  }).join('')+(list.length>10?`<button class="roi-more" onclick="window.roi_showAll=!window.roi_showAll;roi_render()">${window.roi_showAll?'Show top 10':'Show top 30'}</button>`:'');
 }
 </script>
 
