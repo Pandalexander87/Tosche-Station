@@ -209,6 +209,7 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .roi-score{font-size:12px;color:#8a96a3;white-space:nowrap}
 .roi-empty{padding:24px;text-align:center;color:#8a96a3;background:#111820;border-radius:8px}
 .roi-empty a{color:#f5c842}
+.roi-more{align-self:center;margin-top:4px;padding:6px 14px;background:#111820;border:1px solid #1e2a36;border-radius:8px;color:#cfd6dd;cursor:pointer}
 .roi-how{margin-top:14px;color:#8a96a3;font-size:12px;line-height:1.5}
 .roi-how summary{cursor:pointer;color:#cfd6dd}
 @media(max-width:600px){#panel-roi{padding:10px}.roi-card{padding:8px 10px}}
@@ -7602,7 +7603,8 @@ function roiCompute(){
       c.modes.add('GAC');
       c._gacSquads=(c._gacSquads||[]);c._gacSquads.push({leader,seen,hold});
       // 3. Team value: finishing a squad the player has mostly built, or joining one led by a unit they have.
-      if(built(n))return;
+      const mu=roiUnit(n,idx);
+      if(mu&&mu.stars>=7&&(mu.isGL||mu.relic>=7))return;
       const leaderBuilt=i>0&&built(leader);
       if(!leaderBuilt&&nBuilt<2)return;
       const v=(seen/10000)*(0.5+hold/100)*2*W.synergy*(0.4+0.15*nBuilt);
@@ -7721,7 +7723,7 @@ function roi_render(){
   }
   const {list,stage}=roiCompute();
   document.getElementById('roi-stage').textContent=`Weighted for a ${PG_PHASES[stage].label.toLowerCase()} account (${PG_PHASES[stage].gp}).`;
-  const top=list.slice(0,10);
+  const top=list.slice(0,window.roi_showAll?30:10);
   if(!top.length){box.innerHTML='<div class="roi-empty">Nothing left to suggest: everything we track is built.</div>';return;}
   box.innerHTML=top.map((c,i)=>{
     const rs=c.reasons.sort((a,b)=>b.v-a.v).filter((r,j,a)=>a.findIndex(x=>x.t===r.t)===j).slice(0,3);
@@ -7735,7 +7737,7 @@ function roi_render(){
       </div>
       <div class="roi-score" title="Value per farm step">${c.score.toFixed(1)}</div>
     </div>`;
-  }).join('');
+  }).join('')+(list.length>10?`<button class="roi-more" onclick="window.roi_showAll=!window.roi_showAll;roi_render()">${window.roi_showAll?'Show top 10':'Show top 30'}</button>`:'');
 }
 </script>
 
