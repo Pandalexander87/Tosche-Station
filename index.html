@@ -7574,7 +7574,7 @@ function roiCompute(){
       c.targetR=Math.max(c.targetR,r.neededRelic||0);
       const last=unmet.length===1;
       add(c,'unlock',last?base*1.5:base,null,t.type==='gl'?'GL':'Journey');
-      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base});
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base,gl:t.type==='gl'});
     });
   });
 
@@ -7605,6 +7605,7 @@ function roiCompute(){
   Object.entries(gacRaw).forEach(([k,v])=>{
     const c=cand[k];if(!c)return;
     const best=c._gacSquads.sort((a,b)=>b.seen-a.seen)[0];
+    c._gacBest=best;
     add(c,'gac',(v/gacMax)*8*W.gac,c._syn?null:`In top GAC squads (${best.leader} team seen ${roiFmt(best.seen)} times this season)`);
   });
   // One plain reason per unlock group and per team it joins.
@@ -7612,7 +7613,8 @@ function roiCompute(){
     if(c._unl){
       const u=c._unl.sort((a,b)=>b.v-a.v);const last=u.find(x=>x.last);
       const top=last||u[0];
-      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`Needed for ${top.label}, which you're ${top.pct}% of the way to`:`Needed for ${top.label}`);
+      const verb=top.gl?'Needed for':'Leads to';
+      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`${verb} ${top.label}, which you're ${top.pct}% of the way to`:`${verb} ${top.label}`);
       if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
       c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
     }
@@ -7638,6 +7640,14 @@ function roiCompute(){
   const guide=new Set();
   ((PG_PHASES[stage]||{}).paths||[]).forEach(p=>(p.farms||[]).forEach(f=>guide.add(roiNorm(f.name))));
   Object.values(cand).forEach(c=>{if(guide.has(roiNorm(c.name)))add(c,'guide',2*W.guide,`On the Player Guide's ${PG_PHASES[stage].label} farm list`);});
+
+  // Say so when a unit's value is GAC alone, so players see why it's worth investing in.
+  Object.values(cand).forEach(c=>{
+    if(c._gacBest&&!c._syn&&!c.parts.unlock&&(c.parts.gac||0)>=3){
+      const b=c._gacBest;
+      c.reasons.push({v:99,t:`Strong GAC squad that unlocks nothing else: the ${b.leader} team was seen ${roiFmt(b.seen)} times on defense this season, holding ${b.hold}%`});
+    }
+  });
 
   // Score: value (with a bonus for counting in several modes) per farm step.
   const out=[];
