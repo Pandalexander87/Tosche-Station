@@ -5288,7 +5288,8 @@ const DEFID = {
   "Yoda & Chewie":"YODACHEWBACCA",
 
   "Zaalbar":"ZAALBAR",
-  "Zeb Orrelios":"ZEBORRELIOS",
+  "Zeb Orrelios":"ZEBS3",
+  "Teebo":"TEEBO",
 
   "Zam Wesell":"ZAMWESELL",
   // ── Added Jan 2027 (base ids from swgoh.gg unit pages / API, and journey-guide URLs) ──
@@ -5355,7 +5356,7 @@ function buildUnlockTargets(){
 
   // Meta bonus: sum of character GAC meta weights (adoption-rate-driven)
 
-  function calculateScore(reqs, type) {
+  function calculateScore(reqs, type, pools) {
 
     if (!reqs || reqs.length === 0) return 0;
 
@@ -5373,7 +5374,11 @@ function buildUnlockTargets(){
 
     const typeBonus = type === 'gl' ? 100 : 50; // GLs worth more than JG
 
-    const baseScore = (reqs.length * 10) + (avgRelic * 5) + typeBonus;
+    // An any-5-of-15 pool counts as 5 units of average value, not 15
+    const share = r => pools && r.pool !== undefined ? pools[r.pool].pick / pools[r.pool].names.length : 1;
+    const unitCount = reqs.reduce((sum, r) => sum + share(r), 0);
+
+    const baseScore = (unitCount * 10) + (avgRelic * 5) + typeBonus;
 
     
 
@@ -5385,7 +5390,7 @@ function buildUnlockTargets(){
 
       const charWeight = META_WEIGHTS[r.name] || 0;
 
-      return sum + charWeight;
+      return sum + charWeight * share(r);
 
     }, 0);
 
@@ -5557,6 +5562,26 @@ function buildUnlockTargets(){
     "Thrawn":{gear:9,src:'players'},
     "Chewbacca JG":{gear:12,src:'players'},
   };
+  // Journeys that take any N units from a group. The planner counts the N the player is closest
+  // to (rp_pickSquad). Members read 2 Jan 2027: Jedi, Separatists and Ewoks from swgoh.gg's
+  // faction pages; Phoenix, Empire, First Order and bounty hunters from swgoh.wiki, whose Rebel
+  // and Empire pages are partial, so well-known members are added by hand.
+  const PHOENIX=["Hera Syndulla","Ezra Bridger","Sabine Wren","Zeb Orrelios","Kanan Jarrus","Chopper","Captain Rex"];
+  const JG_POOLS={
+    "Padme Amidala":[{pick:5,of:'Separatists',names:["B1 Battle Droid","B2 Super Battle Droid","Droideka","IG-100 MagnaGuard","Count Dooku","General Grievous","Jango Fett","Asajj Ventress","Nute Gunray","Wat Tambor","Geonosian Brood Alpha","Geonosian Soldier","Geonosian Spy","Sun Fac","Poggle the Lesser"]}],
+    "Grand Master Yoda":[{pick:5,of:'Jedi',names:["Ahsoka Tano (Snips)","Depa Billaba","Ezra Bridger","General Skywalker","Jedi Knight Anakin","Jedi Knight Cal Kestis","Jedi Knight Luke Skywalker","Jedi Knight Revan","Jedi Master Mace Windu","Jocasta Nu","Kelleran Beq","Kit Fisto","Kyle Katarn","Padawan Obi-Wan","General Kenobi","Jedi Knight Guardian","Juhani","Kanan Jarrus","Mace Windu","Obi-Wan Kenobi (Old Ben)","Plo Koon","Temple Guard","Aayla Secura","Bastila Shan","Eeth Koth","Hermit Yoda","Master Qui-Gon","Qui-Gon Jinn","Shaak Ti","Barriss Offee","Jolee Bindo","Luminara Unduli"]}],
+    "C-3PO JG":[{pick:5,of:'Ewoks',names:["Wicket","Chief Chirpa","Princess Kneesaa","Logray","Paploo","Ewok Elder","Ewok Scout","Teebo"]}],
+    "Thrawn":[{pick:5,of:'Phoenix units',names:PHOENIX}],
+    "Emperor Palp":[{pick:5,of:'Rebels',names:[...PHOENIX,"Biggs Darklighter","Wedge Antilles","Bistan","Cassian Andor","Jyn Erso","K-2SO","Chirrut Îmwe","Baze Malbus","Scarif Rebel Pathfinder","Chewbacca","Han Solo","Admiral Ackbar","Admiral Raddus","Dash Rendar","Kyle Katarn","Commander Luke Skywalker","Luke Skywalker (Farmboy)","Princess Leia","Rebel Officer Leia Organa","Captain Han Solo","Stormtrooper Han","Hoth Rebel Scout","Hoth Rebel Soldier"]}],
+    "Chewbacca JG":[{pick:5,of:'bounty hunters',names:["Aurra Sing","Boba Fett","Bossk","Cad Bane","Dengar","Embo","Fennec Shand","Greedo","Greef Karga","IG-88","Jango Fett","The Mandalorian","Zam Wesell"]}],
+    "R2-D2":[{pick:5,of:'Empire units',names:["Admiral Piett","Colonel Starck","Dark Trooper","Darth Vader","Death Trooper","Director Krennic","Eighth Brother","Emperor Palpatine","Fifth Brother","Gar Saxon","General Veers","Grand Admiral Thrawn","Grand Inquisitor","Grand Moff Tarkin","Iden Versio","Imperial Super Commando","Mara Jade, The Emperor's Hand","Moff Gideon","Ninth Sister","Range Trooper","Royal Guard","Scout Trooper","Second Sister","Seventh Sister","Shoretrooper","Snowtrooper","Stormtrooper","TIE Fighter Pilot"]}],
+    "BB-8":[{pick:5,of:'First Order units',names:["Captain Phasma","First Order Executioner","First Order Officer","First Order SF TIE Pilot","First Order Stormtrooper","First Order TIE Pilot","General Hux","Kylo Ren","Kylo Ren (Unmasked)","Sith Trooper"]}],
+    "Darth Malak":[{pick:4,of:'light side units',names:["Bastila Shan","Jolee Bindo","Mission Vao","T3-M4","Zaalbar"]},
+                   {pick:4,of:'dark side units',names:["Bastila Shan (Fallen)","Canderous Ordo","Carth Onasi","HK-47","Juhani"]}],
+    "Chimaera":[{pick:2,of:'other Rebel ships',names:["Outrider","Cassian's U-wing","Bistan's U-wing","Wedge Antilles's X-wing","Biggs Darklighter's X-wing","Rebel Y-wing"]}],
+  };
+  // Units a journey always needs, next to its pools
+  const JG_POOL_FIXED={"Darth Malak":["Jedi Knight Revan","Darth Revan"],"Chimaera":["Ghost","Phantom II"]};
   // Fleet journeys: swgoh.gg "Minimum to unlock" (1 Jan 2027) asks for the
   // ships at 4 stars (Razor Crest 5); their Tier IV battles need them at 7.
   // Ship names - these require stars only, not relics
@@ -5626,7 +5651,11 @@ function buildUnlockTargets(){
     "Doctor Aphra":"Dr. Aphra","Mando (Beskar Armor)":"The Mandalorian (Beskar Armor)","Chimaera":"Chimaera",
   };
 
-  for(const[evName,charNames] of Object.entries(jgEvents)){
+  for(const[evName,listed] of Object.entries(jgEvents)){
+
+    const pools=JG_POOLS[evName]||null;
+    const charNames=pools?[...(JG_POOL_FIXED[evName]||[]),...pools.flatMap(p=>p.names)]:listed;
+
 
     const overrides=JG_RELIC_OVERRIDES[evName]||{};
 
@@ -5698,11 +5727,15 @@ function buildUnlockTargets(){
 
     });
 
-    const score = calculateScore(reqs, 'jg');
+    if(pools){
+      let at=(JG_POOL_FIXED[evName]||[]).length;
+      pools.forEach((p,i)=>p.names.forEach(()=>{reqs[at++].pool=i;}));
+    }
+    const score = calculateScore(reqs, 'jg', pools);
 
     targets.push({id:'jg_'+evName,name:evName,unlockName,
 
-      type:'jg',score:score,reqs,advised});
+      type:'jg',score:score,reqs,advised,pools});
 
   }
 
@@ -6242,7 +6275,23 @@ el.className='rp-status '+(cls||'');
 
 // ════════════════════════════════════════════════════════════
 
+// For journeys that take any N of a group, keep only the N units the player is closest to.
+function rp_pickSquad(target){
+  if(!target.pools)return target.reqs;
+  const idx=roiRosterIndex();
+  const eventOnly=new Set([...rp_targets.map(t=>t.unlockName),...chars.filter(c=>c.cq).map(c=>c.n)].map(roiNorm));
+  // Units not owned yet rank behind when their shard source is a guess, and last when they
+  // only come from an event or Conquest.
+  const keep=new Set();
+  target.pools.forEach((p,i)=>{
+    target.reqs.filter(r=>r.pool===i)
+      .map(r=>{const u=roiUnit(r.name,idx);return{r,w:roiReqWeeks(r,u)+(u?0:eventOnly.has(roiNorm(r.name))?1000:roiSource(r.name,r.isShip).confirmed?0:100)};})
+      .sort((a,b)=>a.w-b.w).slice(0,p.pick).forEach(x=>keep.add(x.r));
+  });
+  return target.reqs.filter(r=>r.pool===undefined||keep.has(r));
+}
 function computeGap(target){
+target={...target,reqs:rp_pickSquad(target)};
 
 // GL COMPLETION CHECK:
 
@@ -6663,6 +6712,8 @@ return`<div class='unlock-card'>
     </div>
 
   </div>
+
+  ${it.pools&&pct<100?`<div class='uc-note'>${it.name==='Darth Malak'?'Each side needs its Revan and any 4 of its other 5 units':`Needs any ${it.pools[0].pick} ${it.pools[0].of}`}. Showing the ones you are closest to.</div>`:''}
 
   ${adviceNote}
 
@@ -7517,11 +7568,15 @@ function roiCost(u,targetR,isShip,name,targetStars,targetGear){
   return{weeks:w,starWeeks,src,shards};
 }
 const isShipReq=r=>!!(r.isShip||r.starsOnly);
+// Weeks to bring one unit up to one requirement.
+function roiReqWeeks(r,u){
+  return roiCost(u,isShipReq(r)?0:(r.neededRelic||0),!!r.isShip,r.name,isShipReq(r)?(r.neededRelic||7):7,r.starsOnly?1:(r.needGear||12)).weeks;
+}
 // Weeks left for a whole unlock, from its unmet requirements. Shared by Next Farm and
 // the Roster Planner's ROI, so both tabs rate the same unlock by the same distance.
 function roiUnlockWeeks(unmet,idx){
   if(!unmet.length)return{weeks:[],T:0};
-  const weeks=unmet.map(r=>Math.max(0.5,roiCost(roiUnit(r.name,idx),isShipReq(r)?0:(r.neededRelic||0),!!r.isShip,r.name,isShipReq(r)?(r.neededRelic||7):7,r.starsOnly?1:(r.needGear||12)).weeks));
+  const weeks=unmet.map(r=>Math.max(0.5,roiReqWeeks(r,roiUnit(r.name,idx))));
   // Pieces can be farmed side by side (shards), but relic materials are shared, so the
   // whole unlock takes about the longest piece plus a third of the rest.
   const wMax=Math.max(...weeks);
