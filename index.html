@@ -1945,17 +1945,17 @@ addJG("Chimaera",["Ghost","Phantom II"]);
 
 const AB_MAP={
 
-  "Duel of the Fates":  [],                                   // ONLY Master Qui-Gon + Padawan Obi-Wan (specific chars, not faction)
+  "Duel of the Fates":  [],                                   // ONLY Qui-Gon (either version) + Padawan Obi-Wan
 
   "Fanatical Devotion": ["Inquisitorius","Tusken"],
 
   "Forest Moon":        ["Empire","Droid"],
 
-  "Ground War":         ["Ewok"],           // Jedi listed individually in AB_CHARS
+  "Ground War":         ["Jedi","Ewok","Ugnaught"],
 
   "Military Might":     ["Rebel","Clone Trooper"],
 
-  "Peridea Patrol":     ["Imperial Remnant"],                  // Captain Enoch, DT Peridea, Night Trooper
+  "Peridea Patrol":     [],                                   // ONLY Captain Enoch, Death Trooper (Peridea), Night Trooper
 
   "Places of Power":    ["First Order","Sith"],
 
@@ -1974,418 +1974,276 @@ const AB_MAP={
 // ════════════════════════════════════════════════════════════
 
 const AB_CHARS={
-
-  // DARK SIDE CLONES — Empire faction → Forest Moon
-
-  "CC-1119 \'Appo\'":["Forest Moon"],
-
-  "CX-2":["Forest Moon"],
-
-  "Disguised Clone Trooper":["Forest Moon"],
-
-  "RC-1262 \'Scorch\'":["Forest Moon"],
-
-  // JEDI VANGUARD — Ground War ONLY (NOT Duel of the Fates)
-
-  "Jedi Master Mace Windu":["Ground War"],
-
-  "Jocasta Nu":["Ground War"],
-
-  "Depa Billaba":["Ground War"],
-
-  "Temple Guard":["Ground War"],
-
-  // SITH EMPIRE
-
-  "Sith Empire Trooper":["Forest Moon","Places of Power"],
-
-  "Sith Assassin":["Forest Moon","Places of Power"],
-
-  // DUEL OF THE FATES — ONLY Master Qui-Gon and Padawan Obi-Wan (wiki-confirmed)
-
-  "Master Qui-Gon":["Duel of the Fates"],
-
-  "Padawan Obi-Wan":["Duel of the Fates"],
-
-  // FANATICAL DEVOTION — Inquisitorius and/or Tusken
-
-  "Grand Inquisitor":["Fanatical Devotion"],
-
-  "Second Sister":["Fanatical Devotion"],
-
-  "Seventh Sister":["Fanatical Devotion"],
-
-  "Eighth Brother":["Fanatical Devotion"],
-
-  "Fifth Brother":["Fanatical Devotion"],
-
-  "Tusken Raider":["Fanatical Devotion"],
-
-  "Tusken Shaman":["Fanatical Devotion"],
-
-  "Tusken Chief":["Fanatical Devotion"],
-
-  "Tusken Warrior":["Fanatical Devotion"],
-
-  // FOREST MOON — Empire and Droid
-
-  "Darth Vader":["Forest Moon"],
-
-  "Emperor Palpatine":["Forest Moon"],
-
-  "Grand Moff Tarkin":["Forest Moon"],
-
-  "Grand Admiral Thrawn":["Forest Moon"],
-
-  "General Veers":["Forest Moon"],
-
-  "Colonel Starck":["Forest Moon"],
-
-  "Director Krennic":["Forest Moon"],
-
-  "TIE Fighter Pilot":["Forest Moon"],
-
-  "Shore Trooper":["Forest Moon"],
-
-  "Death Trooper":["Forest Moon"],
-
-  "Royal Guard":["Forest Moon"],
-
-  "Snowtrooper":["Forest Moon"],
-
-  "Range Trooper":["Forest Moon"],
-
-  "Stormtrooper":["Forest Moon"],
-
-  "Moff Gideon":["Forest Moon"],
-
-  "IG-88":["Forest Moon"],
-
-  "HK-47":["Forest Moon"],
-
-  "B1 Battle Droid":["Forest Moon"],
-
-  "B2 Super Battle Droid":["Forest Moon"],
-
-  "Magnaguard":["Forest Moon"],
-
-  "Droideka":["Forest Moon"],
-
-  "Admiral Piett":["Forest Moon"],
-
-  // GROUND WAR — Ewoks and Jedi
-
-  "Wicket":["Ground War"],
-
-  "Chief Chirpa":["Ground War"],
-
-  "Logray":["Ground War"],
-
-  "Paploo":["Ground War"],
-
-  "Ewok Elder":["Ground War"],
-
-  "Ewok Scout":["Ground War"],
-
-  // Jedi also qualify for Ground War
-
-  "Qui-Gon Jinn":["Ground War"],
-
-  "Mace Windu":["Ground War"],
-
-  "Grand Master Yoda":["Ground War"],
-
-  "Grand Master Yoda":["Ground War"],
-
-  "Kit Fisto":["Ground War"],
-
-  "Plo Koon":["Ground War"],
-
+  // Built from each battle's unit rule (swgoh.wiki) and each character's factions
+  // as listed on swgoh.gg/characters, checked 1 Jan 2027. Rules:
+  //   Duel of the Fates: Qui-Gon (either) + Padawan Obi-Wan   Fanatical Devotion: Inquisitorius, Tusken
+  //   Forest Moon: Empire, Droid   Ground War: Jedi, Ewok, Ugnaught   Military Might: Rebel, Clone Trooper
+  //   Peridea Patrol: Captain Enoch, Death Trooper (Peridea), Night Trooper only
+  //   Places of Power: First Order, Sith   Rebel Roundup: Bounty Hunter, Imperial Trooper
+  //   Secrets & Shadows: Phoenix, Nightsister
+  // A new character only needs adding here when it joins one of those factions.
+  "0-0-0":["Forest Moon"],
+  "4-LOM":["Forest Moon","Rebel Roundup"],
+  "50R-T":["Forest Moon"],
   "Aayla Secura":["Ground War"],
-
-  "Luminara Unduli":["Ground War"],
-
-  "Obi-Wan Kenobi (Old Ben)":["Ground War"],
-
-  "General Kenobi":["Ground War"],
-
-  "Shaak Ti":["Ground War"],
-
-  "Jedi Knight Anakin":["Ground War"],
-
-  "Jedi Knight Luke Skywalker":["Ground War"],
-
-  "Ahsoka Tano (Snips)":["Ground War"],
-
-  "Barriss Offee":["Ground War"],
-
-  "Rey (Jedi Training)":["Ground War"],
-
-  // MILITARY MIGHT — Rebel and Clone Trooper
-
-  "Commander Luke Skywalker":["Military Might"],
-
-  "Han Solo":["Military Might"],
-
-  "Princess Leia":["Military Might"],
-
-  "Leia Organa":["Military Might"],
-
-  "Chewbacca":["Military Might"],
-
-  "Mon Mothma":["Military Might"],
-
+  "Adelphi Ranger":["Military Might"],
   "Admiral Ackbar":["Military Might"],
-
-  "Wedge Antilles":["Military Might"],
-
-  "Biggs Darklighter":["Military Might"],
-
-  "Lando Calrissian":["Military Might"],
-
-  "Rebel Officer Leia Organa":["Military Might"],
-
-  "Captain Han Solo":["Military Might"],
-
-  "Hera Syndulla":["Military Might"],
-
-  "Ezra Bridger":["Military Might"],
-
-  "Sabine Wren":["Military Might"],
-
-  "Kanan Jarrus":["Military Might"],
-
-  "Zeb Orrelios":["Military Might"],
-
-  "Cassian Andor":["Military Might"],
-
-  "K-2SO":["Military Might"],
-
-  "Jyn Erso":["Military Might"],
-
-  "Chirrut Îmwe":["Military Might"],
-
-  "Baze Malbus":["Military Might"],
-
-  "Captain Rex":["Military Might"],
-
-  "Clone Sergeant Phase I":["Military Might"],
-
+  "Admiral Piett":["Forest Moon","Rebel Roundup"],
+  "Admiral Raddus":["Military Might"],
+  "Ahsoka Tano (Fulcrum)":["Military Might"],
+  "Ahsoka Tano (Snips)":["Ground War"],
   "ARC Trooper":["Military Might"],
-
-  "Echo (Bad Batch)":["Military Might"],
-
-  "Hunter (Bad Batch)":["Military Might"],
-
-  "Tech (Bad Batch)":["Military Might"],
-
-  "Wrecker":["Military Might"],
-
-  "General Skywalker":["Military Might"],
-
-  "Fives":["Military Might"],
-
-  "Clone Trooper":["Military Might"],
-
-  "Cody (CC-2224)":["Military Might"],
-
-  "R2-D2":["Military Might"],
-
-  // PERIDEA PATROL — Imperial Remnant (specific: Captain Enoch, DT Peridea, Night Trooper)
-
-  "Captain Enoch":["Peridea Patrol"],
-
-  "Death Trooper (Peridea)":["Peridea Patrol"],
-
-  "Night Trooper":["Peridea Patrol"],
-
-  "Morgan Elsbeth":["Peridea Patrol"],
-
-  // PLACES OF POWER — First Order and Sith
-
-  "Kylo Ren Unmasked":["Places of Power"],
-
-  "Kylo Ren":["Places of Power"],
-
-  "Supreme Leader Kylo Ren":["Places of Power"],
-
-  "Captain Phasma":["Places of Power"],
-
-  "First Order Stormtrooper":["Places of Power"],
-
-  "First Order TIE Pilot":["Places of Power"],
-
-  "First Order Officer":["Places of Power"],
-
-  "General Hux":["Places of Power"],
-
-  "First Order Executioner":["Places of Power"],
-
-  "Sith Trooper":["Places of Power"],
-
-  "Darth Sidious":["Places of Power"],
-
-  "Darth Maul":["Places of Power"],
-
-  "Count Dooku":["Places of Power"],
-
-  "Darth Vader":["Places of Power"],   // also Forest Moon
-
-  "Emperor Palpatine":["Places of Power"],
-
-  "Sith Marauder":["Places of Power"],
-
-  "Darth Nihilus":["Places of Power"],
-
-  "Darth Traya":["Places of Power"],
-
-  "Darth Sion":["Places of Power"],
-
-  "Darth Revan":["Places of Power"],
-
-  // REBEL ROUNDUP — Bounty Hunters and Imperial Troopers
-
-  "Boba Fett":["Rebel Roundup"],
-
-  "Jango Fett":["Rebel Roundup"],
-
-  "Bossk":["Rebel Roundup"],
-
-  "Dengar":["Rebel Roundup"],
-
-  "Cad Bane":["Rebel Roundup"],
-
-  "Aurra Sing":["Rebel Roundup"],
-
-  "Greedo":["Rebel Roundup"],
-
-  "Fennec Shand":["Rebel Roundup"],
-
-  "Embo":["Rebel Roundup"],
-
-  "Zam Wesell":["Rebel Roundup"],
-
-  "Krrsantan":["Rebel Roundup"],
-
-  "Skiff Guard Lando":["Rebel Roundup"],
-
-  "Boushh (Leia Organa)":["Rebel Roundup"],
-
-  "General Veers":["Rebel Roundup"],
-
-  "Colonel Starck":["Rebel Roundup"],
-
-  "Range Trooper":["Rebel Roundup"],
-
-  "Death Trooper":["Rebel Roundup"],
-
-  "Snowtrooper":["Rebel Roundup"],
-
-  "Shore Trooper":["Rebel Roundup"],
-
-  "Stormtrooper":["Rebel Roundup"],
-
-  "Moff Gideon":["Rebel Roundup"],
-
-  "Admiral Piett":["Rebel Roundup"],
-
-  "Iden Versio":["Rebel Roundup"],
-
-  "Imperial Super Commando":["Rebel Roundup"],
-
-  // SECRETS & SHADOWS — Phoenix and Nightsister
-
-  "Hera Syndulla":["Secrets & Shadows"],
-
-  "Ezra Bridger":["Secrets & Shadows"],
-
-  "Sabine Wren":["Secrets & Shadows"],
-
-  "Kanan Jarrus":["Secrets & Shadows"],
-
-  "Zeb Orrelios":["Secrets & Shadows"],
-
-  "Chopper":["Secrets & Shadows"],
-
-  "Mother Talzin":["Secrets & Shadows"],
-
   "Asajj Ventress":["Secrets & Shadows"],
-
-  "Nightsister Zombie":["Secrets & Shadows"],
-
-  "Nightsister Spirit":["Secrets & Shadows"],
-
-  "Nightsister Initiate":["Secrets & Shadows"],
-
-  "Old Daka":["Secrets & Shadows"],
-
+  "Asajj Ventress (Dark Disciple)":["Rebel Roundup","Secrets & Shadows"],
+  "Aurra Sing":["Rebel Roundup"],
+  "B1 Battle Droid":["Forest Moon"],
+  "B2 Super Battle Droid":["Forest Moon"],
+  "Bail Organa":["Military Might"],
+  "Barriss Offee":["Ground War"],
+  "Bastila Shan":["Ground War"],
+  "Bastila Shan (Fallen)":["Places of Power"],
+  "Baze Malbus":["Military Might"],
+  "BB-8":["Forest Moon"],
+  "Biggs Darklighter":["Military Might"],
+  "Bistan":["Military Might"],
+  "Boba Fett":["Rebel Roundup"],
+  "Boba Fett, Scion of Jango":["Rebel Roundup"],
+  "Bodhi Rook":["Military Might"],
+  "Bossk":["Rebel Roundup"],
+  "Boushh (Leia Organa)":["Rebel Roundup"],
+  "BT-1":["Forest Moon"],
+  "C-3PO":["Forest Moon","Military Might"],
+  "Cad Bane":["Rebel Roundup"],
+  "Captain Carson Teva":["Military Might"],
+  "Captain Drogan":["Military Might"],
+  "Captain Enoch":["Peridea Patrol"],
+  "Captain Han Solo":["Military Might"],
+  "Captain Phasma":["Places of Power"],
+  "Captain Rex":["Military Might","Secrets & Shadows"],
+  "Cara Dune":["Military Might"],
+  "Cassian Andor":["Military Might"],
+  "Cassian Andor (Undercover)":["Military Might"],
+  "CC-1119 'Appo'":["Forest Moon","Military Might"],
+  "Chewbacca":["Military Might"],
+  "Chief Chirpa":["Ground War"],
+  "Chirrut Imwe":["Military Might"],
+  "Chopper":["Forest Moon","Military Might","Secrets & Shadows"],
+  "Cinta Kaz":["Military Might"],
+  "Clone Sergeant Phase I":["Military Might"],
+  "Cody (CC-2224)":["Military Might"],
+  "Colonel Starck":["Forest Moon","Rebel Roundup"],
+  "Commander Luke Skywalker":["Military Might"],
+  "Count Dooku":["Places of Power"],
+  "CT-210408 Echo":["Military Might"],
+  "CT-5555 \"Fives\"":["Military Might"],
+  "CT-7567 \"Rex\"":["Military Might"],
+  "CX-2":["Forest Moon","Military Might"],
+  "Dark Trooper":["Forest Moon","Rebel Roundup"],
+  "Dark Trooper Moff Gideon":["Forest Moon"],
+  "Darth Bane":["Places of Power"],
+  "Darth Jar Jar":["Places of Power"],
+  "Darth Malak":["Places of Power"],
+  "Darth Malgus":["Places of Power"],
+  "Darth Maul":["Places of Power"],
+  "Darth Nihilus":["Places of Power"],
+  "Darth Revan":["Places of Power"],
+  "Darth Sidious":["Places of Power"],
+  "Darth Sion":["Places of Power"],
+  "Darth Talon":["Places of Power"],
+  "Darth Traya":["Places of Power"],
+  "Darth Vader":["Forest Moon","Places of Power"],
+  "Darth Vader (Duel's End)":["Forest Moon","Places of Power"],
+  "Death Trooper":["Forest Moon","Rebel Roundup"],
+  "Death Trooper (Peridea)":["Peridea Patrol","Secrets & Shadows"],
+  "Dedra Meero":["Forest Moon"],
+  "Dengar":["Rebel Roundup"],
+  "Depa Billaba":["Ground War"],
+  "Director Krennic":["Forest Moon"],
+  "Disguised Clone Trooper":["Forest Moon","Military Might"],
+  "Droideka":["Forest Moon"],
+  "Echo (Bad Batch)":["Military Might"],
+  "Edrio Two Tubes":["Military Might"],
+  "Eeth Koth":["Ground War"],
+  "Eighth Brother":["Fanatical Devotion","Forest Moon"],
+  "Embo":["Rebel Roundup"],
+  "Embo & Keibu":["Rebel Roundup"],
+  "Emperor Palpatine":["Forest Moon","Places of Power"],
+  "Ewok Elder":["Ground War"],
+  "Ewok Scout":["Ground War"],
+  "Ezra Bridger":["Ground War","Military Might","Secrets & Shadows"],
+  "Ezra Bridger (Exile)":["Ground War"],
+  "Fennec Shand":["Rebel Roundup"],
+  "Fifth Brother":["Fanatical Devotion","Forest Moon"],
+  "First Order Executioner":["Places of Power"],
+  "First Order Officer":["Places of Power"],
+  "First Order SF TIE Pilot":["Places of Power"],
+  "First Order Stormtrooper":["Places of Power"],
+  "First Order TIE Pilot":["Places of Power"],
+  "Gar Saxon":["Forest Moon"],
+  "General Draven":["Military Might"],
+  "General Grievous":["Forest Moon"],
+  "General Hux":["Places of Power"],
+  "General Kenobi":["Ground War"],
+  "General Merrick":["Military Might"],
+  "General Skywalker":["Ground War"],
+  "General Veers":["Forest Moon","Rebel Roundup"],
+  "Grand Admiral Thrawn":["Forest Moon"],
+  "Grand Inquisitor":["Fanatical Devotion","Forest Moon"],
+  "Grand Master Yoda":["Ground War"],
+  "Grand Moff Tarkin":["Forest Moon"],
+  "Great Mothers":["Secrets & Shadows"],
+  "Greedo":["Rebel Roundup"],
+  "Greef Karga":["Rebel Roundup"],
+  "Han Solo":["Military Might"],
+  "Hera Syndulla":["Military Might","Secrets & Shadows"],
+  "Hermit Yoda":["Ground War"],
+  "HK-47":["Forest Moon"],
+  "Hoth Rebel Scout":["Military Might"],
+  "Hoth Rebel Soldier":["Military Might"],
+  "Hunter (Bad Batch)":["Military Might"],
+  "Huyang":["Forest Moon"],
+  "Iden Versio":["Forest Moon","Rebel Roundup"],
+  "IG-11":["Forest Moon"],
+  "IG-86 Sentinel Droid":["Forest Moon"],
+  "IG-88":["Forest Moon","Rebel Roundup"],
+  "IG-90":["Forest Moon","Rebel Roundup"],
+  "Ima-Gun Di":["Ground War"],
+  "Imperial Probe Droid":["Forest Moon"],
+  "Imperial Super Commando":["Forest Moon"],
+  "Inquisitor Barriss":["Fanatical Devotion","Forest Moon"],
+  "Jabba the Hutt":["Rebel Roundup"],
+  "Jango Fett":["Rebel Roundup"],
+  "Jedi Consular":["Ground War"],
+  "Jedi Knight Anakin":["Ground War"],
+  "Jedi Knight Cal Kestis":["Ground War"],
+  "Jedi Knight Guardian":["Ground War"],
+  "Jedi Knight Luke Skywalker":["Ground War"],
+  "Jedi Knight Revan":["Ground War"],
+  "Jedi Master Kenobi":["Ground War"],
+  "Jedi Master Luke Skywalker":["Ground War"],
+  "Jedi Master Mace Windu":["Ground War"],
+  "Jocasta Nu":["Ground War"],
+  "Jolee Bindo":["Ground War"],
+  "Juhani":["Ground War"],
+  "Jyn Erso":["Military Might"],
+  "Jyn Erso (Undercover)":["Military Might"],
+  "K-2SO":["Forest Moon","Military Might"],
+  "Kanan Jarrus":["Ground War","Military Might","Secrets & Shadows"],
+  "Kelleran Beq":["Ground War"],
+  "Ki-Adi-Mundi":["Ground War"],
+  "Kit Fisto":["Ground War"],
+  "Kix":["Military Might"],
+  "Kleya Marki":["Military Might"],
+  "Krrsantan":["Rebel Roundup"],
+  "KX Security Droid":["Forest Moon"],
+  "Kyle Katarn":["Ground War","Military Might"],
+  "Kylo Ren":["Places of Power"],
+  "Kylo Ren Unmasked":["Places of Power"],
+  "L3-37":["Forest Moon"],
+  "Lando Calrissian":["Military Might"],
+  "Leia (Jedi Training)":["Ground War"],
+  "Leia Organa":["Military Might"],
+  "Lobot":["Military Might"],
+  "Logray":["Ground War"],
+  "Lord Vader":["Forest Moon","Places of Power"],
+  "Luke Skywalker (Farmboy)":["Military Might"],
+  "Luminara Unduli":["Ground War"],
+  "Luthen Rael":["Military Might"],
+  "Mace Windu":["Ground War"],
+  "Magmatrooper":["Forest Moon","Rebel Roundup"],
+  "Magnaguard":["Forest Moon"],
+  "Major Partagaz":["Forest Moon"],
+  "Mara Jade Skywalker":["Ground War"],
+  "Mara Jade, The Emperor's Hand":["Forest Moon"],
+  "Marrok":["Fanatical Devotion"],
+  "Master Qui-Gon":["Duel of the Fates","Ground War"],
+  "Mercenary Guard Droid (B1)":["Forest Moon"],
   "Merrin":["Secrets & Shadows"],
-
+  "Moff Gideon":["Forest Moon","Rebel Roundup"],
+  "Mon Mothma":["Military Might"],
+  "Morgan Elsbeth":["Secrets & Shadows"],
+  "Moroff":["Military Might"],
+  "Mother Talzin":["Secrets & Shadows"],
+  "Night Trooper":["Peridea Patrol","Secrets & Shadows"],
+  "Nightsister Acolyte":["Secrets & Shadows"],
+  "Nightsister Initiate":["Secrets & Shadows"],
+  "Nightsister Spirit":["Secrets & Shadows"],
+  "Nightsister Zombie":["Secrets & Shadows"],
+  "Ninth Sister":["Fanatical Devotion","Forest Moon"],
+  "Obi-Wan Kenobi (Old Ben)":["Ground War","Military Might"],
+  "Old Daka":["Secrets & Shadows"],
+  "Omega":["Military Might"],
+  "Padawan Obi-Wan":["Duel of the Fates","Ground War"],
+  "Pao":["Military Might"],
+  "Paploo":["Ground War"],
+  "Plo Koon":["Ground War"],
+  "Princess Kneesaa":["Ground War"],
+  "Princess Leia":["Military Might"],
+  "Qui-Gon Jinn":["Duel of the Fates","Ground War"],
+  "R2-D2":["Forest Moon","Military Might"],
+  "R5-D4":["Forest Moon","Military Might"],
+  "Range Trooper":["Forest Moon","Rebel Roundup"],
+  "RC-1262 'Scorch'":["Forest Moon","Military Might"],
+  "Rebel Officer Leia Organa":["Military Might"],
+  "Rey (Dark Side Vision)":["Places of Power"],
+  "Royal Guard":["Forest Moon"],
+  "Sabine Wren":["Military Might","Secrets & Shadows"],
+  "Satele Shan":["Ground War"],
+  "Savage Opress":["Places of Power"],
+  "Saw Gerrera":["Military Might"],
+  "Scarif Rebel Pathfinder":["Military Might"],
+  "Scout Trooper":["Forest Moon","Rebel Roundup"],
+  "Second Sister":["Fanatical Devotion","Forest Moon"],
+  "Sergeant Melshi":["Military Might"],
+  "Seventh Sister":["Fanatical Devotion","Forest Moon"],
+  "Shaak Ti":["Ground War"],
+  "Shoretrooper":["Forest Moon","Rebel Roundup"],
+  "Sith Assassin":["Places of Power"],
+  "Sith Empire Trooper":["Places of Power"],
+  "Sith Eternal Emperor":["Places of Power"],
+  "Sith Marauder":["Places of Power"],
+  "Sith Trooper":["Places of Power"],
+  "SM-33":["Forest Moon"],
+  "Snowtrooper":["Forest Moon","Rebel Roundup"],
+  "Snowtrooper Commander":["Forest Moon","Rebel Roundup"],
+  "STAP":["Forest Moon"],
+  "Starkiller (Luke Concept)":["Military Might"],
+  "Stormtrooper":["Forest Moon","Rebel Roundup"],
+  "Stormtrooper (Concept)":["Forest Moon","Rebel Roundup"],
+  "Stormtrooper Han":["Military Might"],
+  "Stormtrooper Luke":["Military Might"],
+  "Supreme Leader Kylo Ren":["Places of Power"],
+  "T3-M4":["Forest Moon"],
+  "Talia":["Secrets & Shadows"],
+  "Tech (Bad Batch)":["Military Might"],
+  "Teebo":["Ground War"],
+  "Temple Guard":["Ground War"],
+  "The Mandalorian":["Rebel Roundup"],
+  "The Mandalorian and Grogu":["Rebel Roundup"],
+  "The Ronin":["Places of Power"],
+  "The Stranger":["Places of Power"],
+  "Third Sister":["Fanatical Devotion","Forest Moon"],
+  "Threepio & Chewie":["Forest Moon","Military Might"],
+  "TIE Fighter Pilot":["Forest Moon"],
+  "Tusken Chieftain":["Fanatical Devotion"],
+  "Tusken Raider":["Fanatical Devotion"],
+  "Tusken Shaman":["Fanatical Devotion"],
+  "Tusken Warrior":["Fanatical Devotion"],
+  "Ugnaught":["Ground War"],
+  "URoRRuR'R'R":["Fanatical Devotion"],
+  "Vel Sartha":["Military Might"],
+  "Wedge Antilles":["Military Might"],
+  "Wicket":["Ground War"],
+  "Wrecker (Bad Batch)":["Military Might"],
+  "Yoda & Chewie":["Ground War"],
+  "Yoda (Dark Side Vision)":["Places of Power"],
+  "Zam Wesell":["Rebel Roundup"],
+  "Zeb Orrelios":["Military Might","Secrets & Shadows"],
+  "Zuckuss":["Rebel Roundup"],
 };
 
-// Merge multi-AB chars (some chars appear in multiple ABs above - merge arrays)
 
-// Darth Vader: Forest Moon + Places of Power
 
-AB_CHARS["Darth Vader"] = ["Forest Moon","Places of Power"];
-
-// Death Trooper: Forest Moon + Rebel Roundup
-
-AB_CHARS["Death Trooper"] = ["Forest Moon","Rebel Roundup"];
-
-// General Veers: Forest Moon + Rebel Roundup
-
-AB_CHARS["General Veers"] = ["Forest Moon","Rebel Roundup"];
-
-// Colonel Starck: Forest Moon + Rebel Roundup
-
-AB_CHARS["Colonel Starck"] = ["Forest Moon","Rebel Roundup"];
-
-// Shore Trooper: Forest Moon + Rebel Roundup
-
-AB_CHARS["Shore Trooper"] = ["Forest Moon","Rebel Roundup"];
-
-// Stormtrooper: Forest Moon + Rebel Roundup
-
-AB_CHARS["Stormtrooper"] = ["Forest Moon","Rebel Roundup"];
-
-// Snowtrooper: Forest Moon + Rebel Roundup
-
-AB_CHARS["Snowtrooper"] = ["Forest Moon","Rebel Roundup"];
-
-// Moff Gideon: Forest Moon + Rebel Roundup
-
-AB_CHARS["Moff Gideon"] = ["Forest Moon","Rebel Roundup"];
-
-// Admiral Piett: Forest Moon + Rebel Roundup
-
-AB_CHARS["Admiral Piett"] = ["Forest Moon","Rebel Roundup"];
-
-// Emperor Palpatine: Forest Moon + Places of Power
-
-AB_CHARS["Emperor Palpatine"] = ["Forest Moon","Places of Power"];
-
-// Hera Syndulla: Military Might + Secrets & Shadows
-
-AB_CHARS["Hera Syndulla"] = ["Military Might","Secrets & Shadows"];
-
-// Ezra Bridger: Military Might + Secrets & Shadows
-
-AB_CHARS["Ezra Bridger"] = ["Military Might","Secrets & Shadows"];
-
-// Sabine Wren: Military Might + Secrets & Shadows
-
-AB_CHARS["Sabine Wren"] = ["Military Might","Secrets & Shadows"];
-
-// Kanan Jarrus: Military Might + Secrets & Shadows
-
-AB_CHARS["Kanan Jarrus"] = ["Military Might","Secrets & Shadows"];
-
-// Zeb Orrelios: Military Might + Secrets & Shadows
-
-AB_CHARS["Zeb Orrelios"] = ["Military Might","Secrets & Shadows"];
-
-// Ground War Jedi listed explicitly in AB_CHARS above — no forEach needed
 
 // character → capital ship they crew/unlock
 
@@ -3325,23 +3183,23 @@ const D=[
 
 {n:"Geonosian Brood Alpha",s:"Geonosian lead — Padme + Wat Tambor req",jg:0,lst:0,cq:0,r:0,gac:"GEO",
 
- ship:0,sbp:0,ab:"Ground War",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Sun Fac",s:"Geonosian — Padme req",jg:0,lst:0,cq:0,r:0,gac:"GEO",
 
- ship:0,sbp:0,ab:"Ground War",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Poggle the Lesser",s:"Geonosian — Padme req",jg:0,lst:0,cq:0,r:0,gac:"GEO",
 
- ship:0,sbp:0,ab:"Ground War",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Geonosian Soldier",s:"Geonosian — Padme req",jg:0,lst:0,cq:0,r:0,gac:"GEO",
 
- ship:0,sbp:0,ab:"Ground War",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Geonosian Spy",s:"Geonosian — Padme req",jg:0,lst:0,cq:0,r:0,gac:"GEO",
 
- ship:0,sbp:0,ab:"Ground War",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Aurra Sing",s:"Bounty Hunter — Jabba req",jg:0,lst:0,cq:0,r:6,gac:"BH",
 
@@ -3397,7 +3255,7 @@ const D=[
 
  ship:0,sbp:"Rebel faction",ab:0,raid:0,o:[]},
 
-{n:"Captain Rex",s:"Clone — GLO+AT req",jg:0,lst:1,cq:0,r:7,gac:"REX_PHX",
+{n:"Captain Rex",s:"Clone / Phoenix — GLO req",jg:0,lst:1,cq:0,r:7,gac:"REX_PHX",
 
  ship:0,sbp:0,ab:"ORDER 66 — DS Clone Troopers support",raid:"Order 66 — DS Clones",
 
@@ -3653,13 +3511,13 @@ const D=[
 
 {n:"Zeb Orrelios",s:"Phoenix / Rebel — Secrets & Shadows AB",jg:0,lst:0,cq:0,r:0,gac:"PHX",
 
- ship:"Ghost",sbp:"Phoenix / Rebel faction",ab:"Secrets & Shadows",raid:0,o:[]},
+ ship:"Ghost",sbp:"Phoenix / Rebel faction",ab:"",raid:0,o:[]},
 
-{n:"Sabine Wren",s:"Mandalorian / AT req R8",jg:0,lst:1,cq:0,r:0,gac:"BOKATA",
+{n:"Sabine Wren",s:"Phoenix / Mandalorian",jg:0,lst:1,cq:0,r:0,gac:"BOKATA",
 
  ship:"Gauntlet Starfighter",sbp:0,ab:0,raid:0,o:[]},
 
-{n:"Sixth Brother",s:"Inquisitor — AT req R5",jg:0,lst:0,cq:0,r:0,gac:"REVA",
+{n:"Sixth Brother",s:"Inquisitor",jg:0,lst:0,cq:0,r:0,gac:"REVA",
 
  ship:0,sbp:0,ab:0,raid:0,o:[]},
 
@@ -3751,19 +3609,19 @@ const D=[
 
 {n:"Darth Revan",s:"Sith Empire lead — Leviathan captain / Ancient Journey",jg:1,lst:0,cq:0,r:0,gac:"DR",
 
- ship:"Leviathan",sbp:"Sith Empire",ab:"Places of Power",raid:0,
+ ship:"Leviathan",sbp:"Sith Empire",ab:"",raid:0,
 
  o:[{t:"S",m:"GAC",x:"Conqueror — Sith Empire GAC lead"},{t:"S",m:"GAC",x:"Villain — Sith Empire offense"},{t:"A",m:"GAC",x:"Lord of the Sith"}]},
 
 {n:"Darth Malak",s:"Sith Empire — Leviathan crew / Darth Revan JG req",jg:1,lst:0,cq:0,r:0,gac:"MALKD",
 
- ship:0,sbp:"Sith Empire",ab:"Places of Power",raid:0,
+ ship:0,sbp:"Sith Empire",ab:"",raid:0,
 
  o:[{t:"S",m:"GAC",x:"Jaws of Darkness — Sith Empire GAC lead"},{t:"A",m:"GAC",x:"Leech"}]},
 
 {n:"HK-47",s:"Old Republic — JK Revan + Darth Revan + Leviathan req",jg:1,lst:0,cq:0,r:0,gac:"JKR",
 
- ship:0,sbp:"Old Republic / Sith Empire",ab:"Places of Power",raid:0,
+ ship:0,sbp:"Old Republic / Sith Empire",ab:"",raid:0,
 
  o:[{t:"A",m:"GAC",x:"Assassination Protocol"}]},
 
@@ -3779,7 +3637,7 @@ const D=[
 
 {n:"Jedi Knight Revan",s:"Old Republic lead — Ancient Journey",jg:1,lst:0,cq:0,r:0,gac:"JKR",
 
- ship:0,sbp:"Old Republic",ab:"Places of Power",raid:0,
+ ship:0,sbp:"Old Republic",ab:"",raid:0,
 
  o:[{t:"S",m:"GAC",x:"Hero — Old Republic GAC lead"},{t:"S",m:"GAC",x:"Direct Focus"},{t:"A",m:"GAC",x:"General"},{t:"A",m:"GAC",x:"Jedi Knight Revan (GL)"}]},
 
@@ -3821,7 +3679,7 @@ const D=[
 
 {n:"Marrok",s:"Mercenary / Unaligned Force User — Baylan Skoll req",jg:1,lst:0,cq:0,r:0,gac:"MERC",
 
- ship:0,sbp:0,ab:"Fanatical Devotion",raid:0,o:[]},
+ ship:0,sbp:0,ab:"",raid:0,o:[]},
 
 {n:"Morgan Elsbeth",s:"Night Trooper / Great Mothers",jg:1,lst:0,cq:0,r:0,gac:"GM",
 
@@ -4040,7 +3898,7 @@ const D=[
  ship:"Havoc Marauder",sbp:"Bad Batch faction",ab:0,raid:0,o:[]},
 
 {n:"First Order TIE Pilot",s:"First Order — SLKR req R3",jg:0,lst:0,cq:0,r:3,gac:"SLKR_FO",
- ship:"First Order TIE Fighter",sbp:"First Order faction",ab:"Places of Power",raid:0,o:[]},
+ ship:"First Order TIE Fighter",sbp:"First Order faction",ab:"",raid:0,o:[]},
 // ── JAN 2027 ADDITIONS: units for the Mando & Grogu GL and the 2026 journeys (swgoh.gg, read 1 Jan 2027) ──
 // New Republic era (Rotta journey at R6, then the Mando & Grogu GL)
 {n:"Rotta the Hutt",s:"Hutt Cartel — Champion of the Pit journey unlock",jg:1,lst:0,cq:0,r:6,gac:0,
