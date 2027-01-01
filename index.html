@@ -1914,6 +1914,18 @@ addJG("Jedi Knight Luke Skywalker",["Darth Vader"]);
 addJG("Thrawn",["Hera Syndulla"]);addJG("Emperor Palp",["Hera Syndulla"]);
 addJG("Grand Master Yoda",["Ahsoka Tano (Snips)"]);
 addJG("Profundity",["Dash Rendar"]);
+// ── Unlock list fixes (checked against swgoh.gg journey guides, 1 Jan 2027) ──
+function removeJG(ev,names){names.forEach(n=>{const a=JG_UNLOCK[n];if(a){const i=a.indexOf(ev);if(i>=0)a.splice(i,1);if(!a.length)delete JG_UNLOCK[n];}});}
+// Commander Luke Skywalker: Luke (Farmboy), Old Ben, Princess Leia, R2-D2 and Stormtrooper Han, not Han Solo or Chewbacca
+removeJG("CLS",["Han Solo","Chewbacca"]);addJG("CLS",["Obi-Wan Kenobi (Old Ben)","Stormtrooper Han"]);
+// Darth Revan: needs Bastila Shan (Fallen), not Bastila Shan
+removeJG("Darth Revan",["Bastila Shan"]);
+// Leviathan: Darth Revan R9 is required; Darth Malgus is not
+removeJG("Leviathan",["Darth Malgus"]);addJG("Leviathan",["Darth Revan"]);
+// Jedi Master Mace Windu: six units at R5, and Jocasta Nu isn't one of them
+removeJG("Jedi Master Mace Windu",["Jocasta Nu"]);
+// R2-D2: any five Empire at 7★; the list had only three
+addJG("R2-D2",["Royal Guard","Range Trooper"]);
 // ── Journeys missing from the March 2026 build (swgoh.gg journey guides, read 1 Jan 2027) ──
 // Rotta the Hutt — "Champion of the Pit" (Tier IV): all six at R6
 addJG("Rotta the Hutt",["R5-D4","Zeb Orrelios (New Republic Pilot)","Colonel Ward","Captain Carson Teva","Grogu & Anzellans","Snowtrooper Commander"]);
@@ -5485,6 +5497,11 @@ function buildUnlockTargets(){
 
     "Executor":{"Darth Vader":7,"Admiral Piett":8,"Boba Fett":8,"TIE Fighter Pilot":5,"Bossk":5,"IG-88":5,"Dengar":5},
 
+    // Older journeys only need the squad at 7★ (no gear or relic floor)
+    "CLS":{"Luke Skywalker (Farmboy)":"S7","Obi-Wan Kenobi (Old Ben)":"S7","Princess Leia":"S7","R2-D2":"S7","Stormtrooper Han":"S7"},
+    "Rey JT":{"Rey Scavenger":"S7","Finn":"S7","BB-8":"S7","Veteran Smuggler Chewbacca":"S7","Veteran Smuggler Han Solo":"S7"},
+    "Darth Revan":{"Bastila Shan (Fallen)":"S7","Canderous Ordo":"S7","Carth Onasi":"S7","HK-47":"S7","Juhani":"S7"},
+    "Jedi Master Mace Windu":{"CC-1119 \"Appo\"":5,"CX-2":5,"Disguised Clone Trooper":5,"RC-1262 \"Scorch\"":5,"Temple Guard":5,"Depa Billaba":5},
     "Jar Jar Binks":{"Boss Nass":5,"Captain Tarpals":5,"Gungan Boomadier":5,"Gungan Phalanx":5},
 
     // Jan 2027 journeys. A string "S7" means 7★ only (no gear or relic floor).
@@ -5500,6 +5517,9 @@ function buildUnlockTargets(){
 
   
 
+  // Older journeys that only ask for the squad at 7★, with no gear or relic floor
+  // (swgoh.gg journey guides, 1 Jan 2027). CLS, Rey JT and Darth Revan are listed above.
+  const STAR_ONLY_JG=new Set(["Thrawn","Emperor Palp","Grand Master Yoda","R2-D2","BB-8","Padme Amidala","C-3PO JG","Chewbacca JG","JK Revan"]);
   // Ship names - these require stars only, not relics
 
   const SHIP_NAMES = new Set([
@@ -5576,7 +5596,7 @@ function buildUnlockTargets(){
     const reqs=charNames.map(charName=>{
 
       const isShip = SHIP_NAMES.has(charName);
-      const rawOverride = overrides[charName] || 0;
+      const rawOverride = overrides[charName] || (STAR_ONLY_JG.has(evName) ? 'S7' : 0);
       // "S7"-style override: character needs stars only
       if (!isShip && typeof rawOverride === 'string' && /^S\d$/.test(rawOverride)) {
         const stars = parseInt(rawOverride.slice(1));
