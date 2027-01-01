@@ -336,11 +336,13 @@ transition:opacity .2s;}
 
 .ally-btn:disabled{opacity:.4;cursor:not-allowed;}
 
-.rp-status{font-size:12px;color:#666;margin-left:4px;}
+.rp-status{font-size:12px;color:#888;min-height:18px;line-height:1.5;max-width:440px;}
 
 .rp-status.ok{color:#33ee66;}
 
-.rp-status.err{color:#ff5555;}
+.rp-status.err{color:#ff6b6b;}
+
+.rp-status.warn{color:#f5a742;}
 
 .rp-status.loading{color:#f5c842;animation:pulse 1s infinite alternate;}
 
@@ -378,7 +380,7 @@ color:#ccc;padding:6px 10px;font-size:12px;outline:none;}
 
 /* ─── unlock cards ─── */
 
-.unlock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;}
+.unlock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px;}
 
 .unlock-card{background:#0e0e0e;border:1px solid #1e1e1e;border-radius:10px;overflow:hidden;
 
@@ -390,7 +392,7 @@ transition:border-color .2s;}
 
 border-bottom:1px solid #1a1a1a;cursor:pointer;}
 
-.uc-head h3{margin:0;font-size:14px;color:#eee;font-weight:700;flex:1;}
+.uc-head h3{margin:0;font-size:14px;color:#eee;font-weight:700;flex:1 1 140px;min-width:0;}
 
 .uc-type{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 7px;
 
@@ -466,7 +468,7 @@ text-align:center;border-top:1px solid #111;}
 
 /* summary bar */
 
-.rp-summary{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+.rp-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px;}
 
 .rp-stat{background:#0e0e0e;border:1px solid #1e1e1e;border-radius:7px;
 
@@ -483,6 +485,66 @@ padding:10px 16px;text-align:center;min-width:90px;}
 .rp-placeholder svg{opacity:.15;margin-bottom:16px;}
 
 .rp-placeholder p{font-size:14px;}
+/* ─── hero layout ─── */
+.rp-hero-text{flex:1;min-width:240px;}
+.rp-hero-form{display:flex;flex-direction:column;gap:8px;max-width:100%;}
+.cache-info{margin-top:10px;font-size:11px;color:#888;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;}
+.cache-info b{color:#f5c842;}
+.cache-clear{padding:3px 8px;font-size:10px;background:#2a0a0a;border:1px solid #441111;color:#ff7777;}
+.ally-btn.busy{position:relative;padding-left:34px;}
+.ally-btn.busy::before{content:'';position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-7px;
+  border:2px solid #0006;border-top-color:#000;border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ─── manual load help ─── */
+.rp-fetch-help{margin-bottom:16px;}
+.fh{background:#0e0e0e;border:1px solid #2a2a2a;border-radius:10px;}
+.fh>summary{cursor:pointer;padding:12px 16px;color:#f5c842;font-weight:700;font-size:13px;list-style-position:inside;}
+.fh-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px;}
+.fh-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.fh-tried{font-size:11px;color:#777;}
+.fh-tried summary{cursor:pointer;}
+.fh-tried ul{margin:6px 0 0 18px;line-height:1.7;}
+.fh-tried b{color:#aaa;font-weight:600;}
+.fh-steps{margin-left:18px;color:#999;font-size:12px;line-height:1.7;display:flex;flex-direction:column;gap:10px;}
+.fh-steps a{color:#66aaff;}
+.fh-steps textarea{display:block;width:100%;height:90px;background:#111;border:1px solid #333;border-radius:6px;color:#ccc;
+  padding:10px;font-size:12px;margin:8px 0;resize:vertical;font-family:monospace;}
+.fh-file{display:inline-block;margin-left:6px;}
+.fh-file input{position:absolute;width:1px;height:1px;opacity:0;}
+.fh-file span{display:inline-block;padding:5px 12px;border:1px solid #2a3a4a;border-radius:6px;color:#ccc;cursor:pointer;font-size:12px;}
+.fh-file input:focus-visible+span,.fh-file span:hover{border-color:#f5c842;color:#f5c842;}
+.fh-err{color:#ff6b6b;font-size:12px;min-height:1px;}
+/* ─── phones ─── */
+@media(max-width:600px){
+  .tab-nav{padding:0;}
+  .tab-btn{flex:1;padding:12px 8px;font-size:12px;letter-spacing:0;}
+  #panel-roster{padding:10px;}
+  .rp-hero{padding:16px;gap:14px;}
+  .rp-hero-text{min-width:0;}
+  .rp-hero-form{width:100%;}
+  .ally-row{flex-wrap:nowrap;}
+  .ally-input{flex:1;min-width:0;width:auto;font-size:16px;padding:11px 12px;}
+  .ally-btn{padding:11px 16px;font-size:14px;}
+  .ally-btn.busy{padding-left:34px;}
+  .rp-summary{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .rp-stat{padding:8px 6px;min-width:0;}
+  .rp-stat .sv{font-size:18px;}
+  .rp-stat .sl{font-size:9px;}
+  .rp-filters{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px 12px;padding:0 10px;}
+  .rp-filters::-webkit-scrollbar{display:none;}
+  .rp-flt{padding:8px 12px;font-size:12px;flex-shrink:0;}
+  .rp-sortbar select,.rp-sortbar input{flex:1;min-width:0;font-size:16px;padding:8px 10px;}
+  .rp-sortbar input{width:auto;}
+  .uc-head{flex-wrap:wrap;gap:8px;}
+  .uc-roi{order:3;}
+  .uc-score{margin-left:auto;font-size:18px;}
+  .req-row{font-size:12px;gap:6px;}
+  .req-need{font-size:11px;}
+  .uc-toggle{padding:10px 14px;font-size:11px;}
+  .pg-hero{padding:20px 14px 16px;}
+  .pg-body{padding:14px;}
+  .pg-roi-label{min-width:100px;}
+}
 
 </style>
 
@@ -5583,7 +5645,7 @@ function loadCachedRoster() {
 
     // Update UI
 
-    document.getElementById('ally-code').value = cacheData.allyCode;
+    document.getElementById('ally-code').value = formatAllyCode(cacheData.allyCode);
 
     document.getElementById('rp-placeholder').style.display='none';
 
@@ -5597,7 +5659,7 @@ function loadCachedRoster() {
 
     updateCacheDisplay(cacheData);
 
-    setStatus('✓ Loaded from cache','ok');
+    setStatus('✓ Showing your saved roster from '+timeAgo(cacheData.timestamp)+'. Press Fetch Roster to refresh it.','ok');
 
     
 
@@ -5642,11 +5704,8 @@ function updateCacheDisplay(cacheData) {
   if (cacheInfo) {
 
     cacheInfo.innerHTML = `
-
-      <span style='color:#888'>📦 Cached: <b style='color:#f5c842'>${cacheData.playerName}</b> (${cacheData.allyCode}) · Updated ${timeStr}</span>
-
-      <button onclick='clearCache()' style='margin-left:10px;padding:3px 8px;font-size:10px;background:#2a0a0a;border:1px solid #441111;color:#ff5555'>Clear Cache</button>
-
+      <span>📦 Saved roster: <b>${escHtml(cacheData.playerName)}</b> (${formatAllyCode(cacheData.allyCode)}) · updated ${timeStr}</span>
+      <button class='cache-clear' onclick='clearCache()'>Clear saved roster</button>
     `;
 
   }
@@ -5655,7 +5714,7 @@ function updateCacheDisplay(cacheData) {
 
 function clearCache() {
 
-  if (confirm('Clear cached roster data? You\'ll need to fetch from swgoh.gg again.')) {
+  if (confirm('Clear the roster saved on this device? You\'ll need to fetch it from swgoh.gg again.')) {
 
     localStorage.removeItem('swgoh_roster_cache');
 
@@ -5666,52 +5725,179 @@ function clearCache() {
 }
 
 // ════════════════════════════════════════════════════════════
-
 // FETCH ROSTER
-
+// Tries several ways to reach swgoh.gg, because any single one can
+// go down or get blocked. Order: the last source that worked, the
+// Tosche Station API, swgoh.gg directly, then public CORS proxies
+// raced in parallel. Each attempt has its own timeout.
 // ════════════════════════════════════════════════════════════
+const TS_WORKER_URL='https://tosche-station-api.alexholland1987.workers.dev/?allycode=';
+const ggPlayerUrl=code=>`https://swgoh.gg/api/player/${code}/`;
+const ROSTER_SOURCES=[
+  {id:'worker',     label:'Tosche Station API', group:'primary', timeout:15000, url:c=>TS_WORKER_URL+c},
+  {id:'direct',     label:'swgoh.gg',           group:'primary', timeout:15000, url:c=>ggPlayerUrl(c)},
+  {id:'corsproxy',  label:'backup server 1',    group:'backup',  timeout:25000, url:c=>'https://corsproxy.io/?url='+encodeURIComponent(ggPlayerUrl(c))},
+  {id:'allorigins', label:'backup server 2',    group:'backup',  timeout:25000, url:c=>'https://api.allorigins.win/raw?url='+encodeURIComponent(ggPlayerUrl(c))},
+  {id:'codetabs',   label:'backup server 3',    group:'backup',  timeout:25000, url:c=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(ggPlayerUrl(c))},
+];
+const FETCH_SOURCE_KEY='tosche_fetch_source';
 
-async function fetchRoster(){
-
-  const raw=document.getElementById('ally-code').value.replace(/\D/g,'');
-
-  if(raw.length<9){setStatus('Enter a valid 9-digit ally code','err');return;}
-
-  const btn=document.getElementById('ally-fetch-btn');
-
-  btn.disabled=true;
-
-  setStatus('Fetching roster...','loading');
-
-  try{
-
-    const workerUrl = 'https://tosche-station-api.alexholland1987.workers.dev/?allycode=' + raw;
-
-    const resp=await fetch(workerUrl);
-
-    if(!resp.ok)throw new Error('HTTP '+resp.status);
-
-    const data=await resp.json();
-
-    if(data.error)throw new Error(data.error);
-
-    processRoster(data, raw);
-
-    setStatus('Roster loaded successfully!','success');
-
-  }catch(e){
-
-    console.error('Fetch error:', e);
-
-    setStatus('Failed to fetch roster — use JSON paste method below','err');
-
-    showCORSHelper(raw);
-
-  }finally{btn.disabled=false;}
-
+class RosterFetchError extends Error{
+  constructor(kind,msg){super(msg);this.kind=kind;}
 }
 
-function processRoster(data, allyCode){
+// Turn whatever a source sent back into a roster, or explain why not.
+function parseRosterText(text){
+  let data;
+  try{data=JSON.parse(text);}
+  catch(e){
+    // Some proxies or copy-pastes wrap the JSON; pull out the outermost object.
+    const a=text.indexOf('{'),b=text.lastIndexOf('}');
+    if(a<0||b<=a)throw new RosterFetchError('bad','sent back something that isn\u2019t roster data');
+    try{data=JSON.parse(text.slice(a,b+1));}
+    catch(e2){throw new RosterFetchError('bad','sent back something that isn\u2019t roster data');}
+  }
+  if(data&&data.error){
+    const m=String(data.error);
+    if(/\b404\b|not\s*found/i.test(m))throw new RosterFetchError('notfound',m);
+    if(/\b403\b/.test(m))throw new RosterFetchError('blocked','was blocked by swgoh.gg');
+    throw new RosterFetchError('bad',m);
+  }
+  const units=data&&(data.units||data.roster);
+  if(!Array.isArray(units)||!units.length)throw new RosterFetchError('bad','sent back data with no characters in it');
+  return data;
+}
+
+async function fetchFromSource(src,code,outerSignal){
+  const ctrl=new AbortController();
+  const onOuter=()=>ctrl.abort();
+  if(outerSignal){if(outerSignal.aborted)ctrl.abort();else outerSignal.addEventListener('abort',onOuter);}
+  const timer=setTimeout(()=>{ctrl.timedOut=true;ctrl.abort();},src.timeout);
+  try{
+    let resp;
+    try{resp=await fetch(src.url(code),{signal:ctrl.signal,cache:'no-store'});}
+    catch(e){
+      if(ctrl.timedOut)throw new RosterFetchError('timeout','didn\u2019t answer in '+Math.round(src.timeout/1000)+' seconds');
+      if(e.name==='AbortError')throw new RosterFetchError('cancelled','was skipped');
+      throw new RosterFetchError('network','couldn\u2019t be reached');
+    }
+    let text='';
+    try{text=await resp.text();}
+    catch(e){
+      if(ctrl.timedOut)throw new RosterFetchError('timeout','didn\u2019t finish sending in '+Math.round(src.timeout/1000)+' seconds');
+      throw new RosterFetchError('network','stopped part way through');
+    }
+    if(resp.status===404)throw new RosterFetchError('notfound','has no player with that ally code');
+    if(!resp.ok){
+      // The worker reports swgoh.gg's own status inside a JSON body.
+      try{parseRosterText(text);}catch(e){if(e.kind==='notfound'||e.kind==='blocked')throw e;}
+      if(resp.status===429)throw new RosterFetchError('busy','is busy right now (too many requests)');
+      if(resp.status===403)throw new RosterFetchError('blocked','was blocked (HTTP 403)');
+      throw new RosterFetchError('http','answered with an error (HTTP '+resp.status+')');
+    }
+    return parseRosterText(text);
+  }finally{
+    clearTimeout(timer);
+    if(outerSignal)outerSignal.removeEventListener('abort',onOuter);
+  }
+}
+
+let rp_fetching=false;
+async function fetchRoster(){
+  if(rp_fetching)return;
+  const input=document.getElementById('ally-code');
+  const raw=input.value.replace(/\D/g,'');
+  if(raw.length!==9){
+    setStatus('Ally codes have 9 digits. You can find yours in the game under your profile.','err');
+    input.focus();
+    return;
+  }
+  input.value=formatAllyCode(raw);
+  rp_fetching=true;
+  const btn=document.getElementById('ally-fetch-btn');
+  btn.disabled=true;
+  btn.classList.add('busy');
+  btn.textContent='Fetching\u2026';
+  hideFetchHelp();
+
+  let order=ROSTER_SOURCES.slice();
+  let last=null;
+  try{last=localStorage.getItem(FETCH_SOURCE_KEY);}catch(e){}
+  const lastSrc=order.find(s=>s.id===last);
+  const sequential=[];
+  if(lastSrc)sequential.push(lastSrc);
+  order.filter(s=>s.group==='primary'&&s!==lastSrc).forEach(s=>sequential.push(s));
+  const backups=order.filter(s=>s.group==='backup'&&s!==lastSrc);
+
+  const attempts=[];
+  let data=null,used=null;
+  try{
+    for(const src of sequential){
+      setStatus(`Fetching roster from ${src.label}\u2026`,'loading');
+      try{data=await fetchFromSource(src,raw);used=src;break;}
+      catch(e){
+        attempts.push({label:src.label,msg:e.message,kind:e.kind});
+        if(e.kind==='notfound')break;
+      }
+    }
+    if(!data&&!attempts.some(a=>a.kind==='notfound')&&backups.length){
+      setStatus('Main servers didn\u2019t work, trying backup servers\u2026','loading');
+      const race=new AbortController();
+      try{
+        const res=await Promise.any(backups.map(src=>
+          fetchFromSource(src,raw,race.signal).then(d=>({d,src}),e=>{
+            if(e.kind!=='cancelled')attempts.push({label:src.label,msg:e.message,kind:e.kind});
+            throw e;
+          })
+        ));
+        data=res.d;used=res.src;
+      }catch(e){/* every backup failed; reasons are in attempts */}
+      finally{race.abort();}
+    }
+  }finally{
+    rp_fetching=false;
+    btn.disabled=false;
+    btn.classList.remove('busy');
+    btn.textContent='Fetch Roster';
+  }
+
+  if(data){
+    try{localStorage.setItem(FETCH_SOURCE_KEY,used.id);}catch(e){}
+    processRoster(data,raw,used.label);
+    return;
+  }
+  console.warn('Roster fetch failed',attempts);
+  const notFound=attempts.some(a=>a.kind==='notfound');
+  const cache=getCachedRoster();
+  const haveCache=cache&&cache.allyCode===raw&&Object.keys(rp_roster).length>0;
+  if(notFound){
+    setStatus(`swgoh.gg has no player with ally code ${formatAllyCode(raw)}. Check the code, or open your profile on swgoh.gg once so it picks up your account.`,'err');
+    return;
+  }
+  if(haveCache){
+    setStatus(`Couldn\u2019t reach swgoh.gg, so you\u2019re seeing your saved roster from ${timeAgo(cache.timestamp)}.`,'warn');
+  }else{
+    setStatus('Couldn\u2019t reach swgoh.gg right now. You can try again in a minute, or load your roster by hand below.','err');
+  }
+  showFetchHelp(raw,attempts,haveCache);
+}
+
+function formatAllyCode(d){
+  d=String(d||'').replace(/\D/g,'').slice(0,9);
+  return d.replace(/(\d{3})(?=\d)/g,'$1-');
+}
+function getCachedRoster(){
+  try{const c=localStorage.getItem('swgoh_roster_cache');return c?JSON.parse(c):null;}catch(e){return null;}
+}
+function timeAgo(ts){
+  const age=Date.now()-ts,m=Math.floor(age/60000),h=Math.floor(age/3600000),d=Math.floor(age/86400000);
+  if(d>0)return `${d} day${d>1?'s':''} ago`;
+  if(h>0)return `${h} hour${h>1?'s':''} ago`;
+  if(m>0)return `${m} minute${m>1?'s':''} ago`;
+  return 'just now';
+}
+
+function processRoster(data, allyCode, sourceLabel){
 
   rp_roster={};
 
@@ -5821,7 +6007,7 @@ function processRoster(data, allyCode){
 
   const cacheData = {
 
-    allyCode: allyCode || document.getElementById('ally-code').value.replace(/\D/g,''),
+    allyCode: String(allyCode || document.getElementById('ally-code').value).replace(/\D/g,''),
 
     roster: rp_roster,
 
@@ -5843,7 +6029,7 @@ function processRoster(data, allyCode){
 
   
 
-  setStatus('✓ Loaded '+count+' units (cached)','ok');
+  setStatus('✓ Loaded '+count+' units'+(sourceLabel?' from '+sourceLabel:'')+' and saved them on this device','ok');
 
   updateCacheDisplay(cacheData);
 
@@ -5857,70 +6043,65 @@ function processRoster(data, allyCode){
 
 }
 
-function showCORSHelper(allyCode){
-
-  document.getElementById('rp-placeholder').innerHTML=`
-
-    <div style='max-width:540px;margin:0 auto;text-align:left;background:#0e0e0e;
-
-      border:1px solid #2a2a2a;border-radius:10px;padding:24px;'>
-
-      <h3 style='color:#f5c842;margin:0 0 12px'>⚠️ Auto-fetch failed</h3>
-
-      <p style='color:#888;font-size:12px;line-height:1.7'>
-
-        The CORS proxy may be temporarily unavailable. To manually load your roster:<br><br>
-
-        <b style='color:#ccc'>Step 1.</b> Open this link in a new tab:<br>
-
-        <a href='https://swgoh.gg/api/player/${allyCode}/' target='_blank'
-
-           style='color:#66aaff;word-break:break-all;font-size:11px'>
-
-           https://swgoh.gg/api/player/${allyCode}/</a><br><br>
-
-        <b style='color:#ccc'>Step 2.</b> Select All (Ctrl+A) and Copy (Ctrl+C)<br><br>
-
-        <b style='color:#ccc'>Step 3.</b> Paste below and click Load:
-
-      </p>
-
-      <textarea id='json-paste' placeholder='Paste roster JSON here...'
-
-        style='width:100%;height:110px;background:#111;border:1px solid #333;
-
-          border-radius:6px;color:#ccc;padding:10px;font-size:11px;
-
-          box-sizing:border-box;margin:12px 0;resize:vertical;font-family:monospace;'></textarea>
-
-  <button onclick='loadPastedJSON()'
-
-    style='background:#f5c842;color:#000;border:none;border-radius:6px;
-
-      padding:9px 20px;font-weight:700;cursor:pointer;font-size:13px;'>
-
-    Load Roster
-
-  </button>
-
-</div>`;
-
-document.getElementById('rp-placeholder').style.display='block';
-
+function hideFetchHelp(){
+  const el=document.getElementById('rp-fetch-help');
+  if(el){el.innerHTML='';el.style.display='none';}
 }
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
+// Shown when every automatic source failed: what happened, a retry,
+// and a manual way in (upload the saved page, or paste it).
+function showFetchHelp(allyCode,attempts,collapsed){
+  const el=document.getElementById('rp-fetch-help');
+  if(!el)return;
+  const url=ggPlayerUrl(allyCode);
+  const tried=(attempts||[]).map(a=>`<li><b>${escHtml(a.label)}</b> ${escHtml(a.msg)}</li>`).join('');
+  el.innerHTML=`
+    <details class='fh' ${collapsed?'':'open'}>
+      <summary>${collapsed?'Load a fresh roster by hand':'Load your roster by hand'}</summary>
+      <div class='fh-body'>
+        <div class='fh-actions'>
+          <button class='ally-btn' onclick='fetchRoster()'>Try again</button>
+          ${tried?`<details class='fh-tried'><summary>What I tried</summary><ul>${tried}</ul></details>`:''}
+        </div>
+        <ol class='fh-steps'>
+          <li>Open <a href='${url}' target='_blank' rel='noopener'>your swgoh.gg data</a> in a new tab.</li>
+          <li>Save that page (Ctrl+S, or Share \u2192 Save to Files on a phone) and pick the file here:
+            <label class='fh-file'><input type='file' id='json-file' accept='.json,.txt,application/json,text/plain' onchange='loadRosterFile(this)'><span>Choose file</span></label>
+          </li>
+          <li>Or select all of it (Ctrl+A), copy, and paste it here:
+            <textarea id='json-paste' placeholder='Paste the swgoh.gg page here\u2026' spellcheck='false'></textarea>
+            <button class='ally-btn' onclick='loadPastedJSON()'>Load Roster</button>
+          </li>
+        </ol>
+        <div class='fh-err' id='fh-err'></div>
+      </div>
+    </details>`;
+  el.style.display='block';
+  if(!collapsed)document.getElementById('rp-placeholder').style.display='none';
+}
+function showHelpError(msg){
+  const e=document.getElementById('fh-err');
+  if(e)e.textContent=msg;
+}
+function loadRosterText(txt,how){
+  try{
+    const data=parseRosterText(String(txt||'').trim());
+    const code=String(data.data?.ally_code||'').replace(/\D/g,'')||document.getElementById('ally-code').value.replace(/\D/g,'');
+    if(code)document.getElementById('ally-code').value=formatAllyCode(code);
+    processRoster(data,code,how);
+    hideFetchHelp();
+  }catch(e){
+    showHelpError('That doesn\u2019t look like swgoh.gg roster data. Make sure you copied or saved the whole page from the link in step 1.');
+  }
+}
 function loadPastedJSON(){
-
-try{
-
-const txt=document.getElementById('json-paste').value.trim();
-
-const data=JSON.parse(txt);
-
-processRoster(data);
-
-}catch(e){alert('Invalid JSON — copy the full page content from the swgoh.gg API link.');}
-
+  loadRosterText(document.getElementById('json-paste').value,'pasted data');
+}
+function loadRosterFile(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  f.text().then(t=>loadRosterText(t,'saved file')).catch(()=>showHelpError('I couldn\u2019t read that file. Try saving the page again.'));
 }
 
 function setStatus(msg,cls){
@@ -6378,17 +6559,19 @@ if(tog)tog.textContent=el.classList.contains('open')
 
 // Defer ally-code listener until DOM is fully loaded
 
-(function(){
-
-const ac = document.getElementById('ally-code');
-
-if(ac) ac.addEventListener('keydown',e=>{ if(e.key==='Enter')fetchRoster(); });
-
-// Auto-load cached roster if available
-
-setTimeout(() => { loadCachedRoster(); }, 100);
-
-})();
+// This script sits above the roster panel in the page, so wait for the
+// whole page before looking up the ally-code box.
+function rp_init(){
+  const ac = document.getElementById('ally-code');
+  if(ac){
+    ac.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); fetchRoster(); } });
+    ac.addEventListener('blur',()=>{ if(ac.value.replace(/\D/g,'').length===9) ac.value=formatAllyCode(ac.value); });
+  }
+  // Auto-load cached roster if available
+  loadCachedRoster();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',rp_init);
+else rp_init();
 
 </script>
 
@@ -6405,33 +6588,21 @@ setTimeout(() => { loadCachedRoster(); }, 100);
   <!-- Hero / input -->
 
   <div class="rp-hero">
-
-    <div style="flex:1;min-width:260px;">
-
+    <div class="rp-hero-text">
       <h2>🔭 Roster Planner</h2>
-
       <p>Enter your ally code to see how far you are from every GL &amp; Journey Guide unlock — ranked by crystal value per relic invested.</p>
-
-      <div id="cache-info" style="margin-top:8px;font-size:11px;"></div>
-
+      <div id="cache-info" class="cache-info"></div>
     </div>
-
-    <div>
-
+    <div class="rp-hero-form">
       <div class="ally-row">
-
-        <input class="ally-input" id="ally-code" placeholder="Ally code (no dashes)" maxlength="12" type="text">
-
+        <input class="ally-input" id="ally-code" placeholder="Ally code, e.g. 123-456-789" maxlength="11" type="text" inputmode="numeric" autocomplete="off" aria-label="Ally code">
         <button class="ally-btn" id="ally-fetch-btn" onclick="fetchRoster()">Fetch Roster</button>
-
-        <span class="rp-status" id="ally-status"></span>
-
       </div>
-
+      <div class="rp-status" id="ally-status" role="status" aria-live="polite"></div>
     </div>
-
   </div>
-
+  <!-- shown when the automatic fetch fails -->
+  <div id="rp-fetch-help" class="rp-fetch-help" style="display:none" aria-live="polite"></div>
   <!-- placeholder shown before any fetch -->
 
   <div id="rp-placeholder" class="rp-placeholder">
