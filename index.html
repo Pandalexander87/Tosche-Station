@@ -5741,8 +5741,8 @@ function clearCache() {
 const TS_WORKER_URL='https://tosche-station-api.alexholland1987.workers.dev/?allycode=';
 const ggPlayerUrl=code=>`https://swgoh.gg/api/player/${code}/`;
 const ROSTER_SOURCES=[
-  {id:'direct',     label:'swgoh.gg',           group:'primary', timeout:15000, url:c=>ggPlayerUrl(c)},
-  {id:'worker',     label:'Tosche Station API', group:'primary', timeout:15000, url:c=>TS_WORKER_URL+c},
+  {id:'direct',     label:'swgoh.gg',           group:'primary', timeout:15000, url:c=>'https://swgoh.gg/api/nope-test/'+c},
+  {id:'worker',     label:'Tosche Station API', group:'primary', timeout:15000, url:c=>TS_WORKER_URL+'000000000'},
   {id:'corsproxy',  label:'backup server 1',    group:'backup',  timeout:25000, url:c=>'https://corsproxy.io/?url='+encodeURIComponent(ggPlayerUrl(c))},
   {id:'allorigins', label:'backup server 2',    group:'backup',  timeout:25000, url:c=>'https://api.allorigins.win/raw?url='+encodeURIComponent(ggPlayerUrl(c))},
   {id:'codetabs',   label:'backup server 3',    group:'backup',  timeout:25000, url:c=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(ggPlayerUrl(c))},
