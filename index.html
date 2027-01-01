@@ -211,6 +211,9 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .roi-empty a{color:#f5c842}
 .roi-more{align-self:center;margin-top:4px;padding:6px 14px;background:#111820;border:1px solid #1e2a36;border-radius:8px;color:#cfd6dd;cursor:pointer}
 .roi-unlocks{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.roi-sort{font-size:12px;color:#8a96a3;display:flex;gap:6px;align-items:center}
+.roi-sort button{padding:3px 10px;background:#111820;border:1px solid #1e2a36;border-radius:8px;color:#cfd6dd;cursor:pointer;font-size:12px}
+.roi-sort button.on{border-color:#f5c842;color:#f5c842}
 .roi-h{margin:6px 0 0;font-size:15px;color:#f5c842}
 .roi-sub{margin:0;font-size:12px;color:#8a96a3}
 .roi-tag{font-size:10px;font-weight:600;color:#8aa;border:1px solid #1e2a36;border-radius:8px;padding:0 6px;margin-left:4px}
@@ -7625,10 +7628,13 @@ function roi_renderUnlocks(unlocks){
   const box=document.getElementById('roi-unlocks');
   if(!box)return;
   if(!unlocks||!unlocks.length){box.innerHTML='';return;}
-  const top=unlocks.slice(0,window.roi_unlAll?unlocks.length:5);
+  const bySoon=window.roi_unlSort==='weeks';
+  const sorted=bySoon?[...unlocks].sort((a,b)=>a.T-b.T||b.score-a.score):unlocks;
+  const top=sorted.slice(0,window.roi_unlAll?sorted.length:5);
   const wk=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
   box.innerHTML=`<h3 class="roi-h">Unlocks in reach</h3>
-    <p class="roi-sub">Each Galactic Legend and journey you haven't unlocked, ranked by what it's worth for the time it still takes. A close unlock can beat a popular one that's far away.</p>`+
+    <p class="roi-sub">Each Galactic Legend and journey you haven't unlocked, ranked by what it's worth for the time it still takes. A close unlock can beat a popular one that's far away.</p>
+    <div class="roi-sort">Sort: <button class="${bySoon?'':'on'}" onclick="window.roi_unlSort='value';roi_render()">Best value</button><button class="${bySoon?'on':''}" onclick="window.roi_unlSort='weeks';roi_render()">Fewest weeks left</button></div>`+
     top.map((x,i)=>{
       const miss=x.missing.slice(0,6).map(m=>`${escHtml(m.name)} ${roiState(m.unit)} → ${m.target}`).join(', ')+(x.missing.length>6?`, and ${x.missing.length-6} more`:'');
       const gac=x.gac?`<li>Its team is a GAC defense seen ${roiFmt(x.gac.seen)} times, holding up to ${x.gac.hold}%</li>`:'';
