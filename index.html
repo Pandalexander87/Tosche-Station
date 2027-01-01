@@ -6945,7 +6945,7 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
     <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
@@ -7975,7 +7975,28 @@ const INV_NO_GAC=new Set(['TRENCH','MOFFGIDEONS3','SM33','BOBAFETTSCION']);
 const invWorth=(e,id)=>e?e.g:INV_NO_GAC.has(id)?0:0.25;
 const INV_META_MAX=Math.max(...Object.values(META_WEIGHTS));
 
-// How much a unit matters in Grand Arena, 0 to 1, and its most used squad.
+// swgoh.gg's GAC Unit Tier List (https://swgoh.gg/tier-list/units/), Kyber league, Seasons 86
+// (5v5) and 85 (3v3). Leader or member tier, whichever is higher. The page lists only the top 12
+// of each tier, so "one" adds units seen only on its 5v5 or 3v3 view. A unit in neither list
+// wasn't shown, which doesn't make it weak. Copy it again each GAC season.
+const GAC_TIERS={read:'2 Jan 2027',seasons:'86 and 85',
+ both:{
+  S:"The Mandalorian and Grogu|Supreme Leader Kylo Ren|The Stranger|Ahsoka Tano|Baylan Skoll|Leia Organa|Lord Vader|Leia (Jedi Training)|Luthen Rael|Starkiller|Rey (Dark Side Vision)|Maul (Hate-Fueled)|Ezra Bridger (Exile)|Darth Vader (Duel's End)|Grand Inquisitor|Shin Hati|Jedi Master Luke Skywalker|IG-90",
+  A:"Jabba the Hutt|Jedi Master Kenobi|Sith Eternal Emperor|Darth Bane|Cere Junda|Rey|Cassian Andor (Undercover)|Satele Shan|Bo-Katan (Mand'alor)|General Syndulla|Great Mothers|General Hux|Jar Jar Binks|CX-2|Captain Drogan|Stormtrooper (Concept)|CC-1119 \"Appo\"|Darth Traya|The Ronin|Cal Kestis|Marrok|Commander Ahsoka Tano|Starkiller (Luke Concept)",
+  B:"Maz Kanata|Jedi Knight Luke Skywalker|General Skywalker|Doctor Aphra|Boba Fett, Scion of Jango|Darth Revan|Jedi Master Mace Windu|Kelleran Beq|Cobb Vanth|CT-7567 \"Rex\"|Stormtrooper Luke|Jedi Knight Cal Kestis|Chewbacca|Disguised Clone Trooper|Jolee Bindo|Mission Vao|Colonel Ward|Director Krennic|C-3PO|Echo|Adelphi Ranger|Depa Billaba|Padawan Obi-Wan",
+  C:"Kylo Ren (Unmasked)|Ugnaught|Admiral Trench|Obi-Wan Kenobi (Old Ben)|Padmé Amidala|General Kenobi|Barriss Offee|Hera Syndulla|General Grievous|Darth Vader|Gar Saxon|Grogu & Anzellans|KX Security Droid|Sith Marauder|Canderous Ordo|Resistance Hero Finn|Hoth Rebel Scout|Mob Enforcer|Vel Sartha|Grand Moff Tarkin|Darth Sidious|CT-21-0408 \"Echo\"|Zam Wesell",
+  D:"Old Daka|Princess Leia|Aurra Sing|Fennec Shand|Boba Fett|Rey (Jedi Training)|Embo|Dengar|Chief Chirpa|IG-88|Mon Mothma|Scarif Rebel Pathfinder|IG-100 MagnaGuard|IG-11|Death Trooper|Greedo|First Order SF TIE Pilot|First Order TIE Pilot|Tusken Shaman|Nute Gunray|Luminara Unduli",
+ },
+ one:{
+  S:"Boushh (Leia Organa)|Taron Malicos",
+  A:"Darth Jar Jar|Embo & Keibu|Pirate King Hondo Ohnaka|Queen Amidala|Third Sister|Inquisitor Barriss|Maul|Nightsister Spirit|Master Qui-Gon|Asajj Ventress (Dark Disciple)|Jocasta Nu|Morgan Elsbeth|Mara Jade Skywalker|Zeb Orrelios (New Republic Pilot)|ARC Trooper",
+  B:"Darth Malgus|Emperor Palpatine|Rotta the Hutt|IG-12 & Grogu|Bastila Shan (Fallen)|Threepio & Chewie|Darth Malak|CT-5555 \"Fives\"|Captain Rex|STAP|Saw Gerrera|R5-D4|Ki-Adi-Mundi|Zorii Bliss|Yoda & Chewie|Wrecker (Mercenary)|Coruscant Underworld Police",
+  C:"General Veers|Admiral Ackbar|Finn|Dark Trooper Moff Gideon|Qui-Gon Jinn|Mother Talzin|Zaalbar|Captain Ithano|Juhani|Jango Fett|Night Trooper|Darth Sion|Padawan Sabine Wren|Dedra Meero|Count Dooku|Young Lando Calrissian|CC-2224 \"Cody\"|The Mandalorian|Vane|Cassian Andor|L3-37|Snowtrooper Commander|Range Trooper|Stormtrooper|Snowtrooper",
+  D:"Grand Admiral Thrawn|Sana Starros|Moff Gideon|Wampa|Second Sister|Visas Marr|Eighth Brother|Captain Carson Teva|Asajj Ventress|Cara Dune|Chirrut Îmwe|Rebel Officer Leia Organa|Jawa Engineer|Ezra Bridger|Rey (Scavenger)|Kuiil|Kit Fisto|K-2SO|Wicket|Geonosian Spy",
+ }};
+const GAC_TIER_WORTH={S:1,A:0.8,B:0.55,C:0.3,D:0.12};
+
+// How much a unit matters in Grand Arena, 0 to 1, its tier, and its most used squad.
 function invGacTable(){
   const t={};
   GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
@@ -7993,6 +8014,14 @@ function invGacTable(){
     const e=t[roiNorm(n)]||(t[roiNorm(n)]={name:n,g:0,best:null});
     e.meta=w;e.g=Math.max(e.g,w/INV_META_MAX);
   });
+  // The tier list comes from recent win rates, so it leads; usage and adoption fill in the rest.
+  ['both','one'].forEach(src=>Object.entries(GAC_TIERS[src]).forEach(([tier,units])=>units.split('|').forEach(n=>{
+    const k=roiNorm(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'')),old=t[k]||t[roiNorm(n)];
+    const e=old||{name:n,g:null,best:null,tierOnly:true};
+    e.tier=tier;e.tierOne=src==='one';
+    e.g=e.g===null?GAC_TIER_WORTH[tier]:0.7*GAC_TIER_WORTH[tier]+0.3*e.g;
+    t[k]=e;
+  })));
   return t;
 }
 
@@ -8069,13 +8098,16 @@ function invCompute(){
   // Worth of a unit to this player: Grand Arena strength scaled by how ready its team is.
   const worth=(g,team)=>(5+30*g*(team?0.2+0.8*team.fit:0.5))*W.gac;
   let kitUnknown=false;
-  const gacReason=(e,name,id)=>{
+  const tierText=e=>e&&e.tier?`${e.tier} tier on swgoh.gg's Grand Arena list${e.tierOne?' (5v5 or 3v3 only)':''}. `:'';
+  const gacReason=(e,name,id)=>tierText(e)+usedReason(e,name,id);
+  const usedReason=(e,name,id)=>{
     if(e&&e.best){
       if(roiNorm(e.best.leader)===roiNorm(name))return `Leads a team seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%`;
       const own=roiUnit(e.best.leader,idx);
       return `Used in the ${e.best.leader} team, seen ${roiFmt(e.best.seen)} times on Grand Arena defense, holding ${e.best.hold}%${own?'':` (you don't have ${e.best.leader} yet)`}`;
     }
     if(e&&e.meta)return `Players widely invest in it for Grand Arena (adoption score ${e.meta.toFixed(1)} of ${INV_META_MAX.toFixed(1)})`;
+    if(e&&e.tier)return INV_NO_GAC.has(id)?'None of its omicrons work in Grand Arena':'';
     if(INV_NO_GAC.has(id))return 'None of its omicrons work in Grand Arena, so it ranks lower here';
     return 'No Grand Arena figures for it yet, so its worth is a cautious guess';
   };
@@ -8100,6 +8132,7 @@ function invCompute(){
   const names=new Map();
   CONQUEST_UNITS.forEach(c=>{if(rp_roster[c.id])names.set(c.id,c.name);});
   Object.values(gac).forEach(e=>{
+    if(e.tierOnly&&(e.tier==='C'||e.tier==='D'))return; // low tier and no top squad: not worth a card
     const id=idx[roiNorm(e.name)];
     if(id&&!names.has(id))names.set(id,e.name);
   });
@@ -8170,7 +8203,7 @@ function invMeta(x){
 function inv_render(){
   const box=document.getElementById('inv-list'),bar=document.getElementById('inv-controls');
   if(!box||!bar)return;
-  document.getElementById('inv-data-note').textContent=`Grand Arena squads: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, read ${GAC_SQUADS.read}. This part is a saved copy, not live.`;
+  document.getElementById('inv-data-note').textContent=`Grand Arena squads: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, read ${GAC_SQUADS.read}. Tiers: swgoh.gg Unit Tier List, Kyber league, Seasons ${GAC_TIERS.seasons}, copied ${GAC_TIERS.read}. Both are saved copies, not live.`;
   if(!Object.keys(rp_roster).length){
     bar.innerHTML='';document.getElementById('inv-stage').textContent='';
     box.innerHTML=`<div class="roi-empty">Fetch your roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab first, then come back here.</div>`;
