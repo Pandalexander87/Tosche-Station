@@ -196,6 +196,8 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 #panel-roster{display:block;padding:16px;}
 #panel-guide{display:none;padding:0;}
 #panel-roi{display:none;padding:16px;}
+.rp-sync{display:block;margin-top:4px;font-size:12px;color:#8aa}
+.rp-sync-old{color:#f5c842}
 .roi-stage{margin-top:6px;color:#8aa;font-size:12px}
 #roi-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .roi-card{display:flex;gap:12px;align-items:flex-start;background:#111820;border:1px solid #1e2a36;border-radius:8px;padding:10px 12px}
@@ -1628,7 +1630,7 @@ const JG_UNLOCK={
 
   // JK Revan — Ancient Journey (Legend of the Old Republic): Bastila, Jolee, T3-M4, Mission, Zaalbar
 
-  "t3_m4":                  ["JK Revan","Darth Malak"],
+  "T3-M4":                  ["JK Revan","Darth Malak"],
 
   "Mission Vao":                  ["JK Revan","Darth Malak"],
 
@@ -2602,7 +2604,7 @@ const ZETA_TIERS={
 
   "STAP":[{t:4,z:"Single Trooper Aerial Platform"}],
 
-  "t3_m4":[{t:4,z:"Combat Logic Upgrade"},{t:4,z:"Master Gearhead"}],
+  "T3-M4":[{t:4,z:"Combat Logic Upgrade"},{t:4,z:"Master Gearhead"}],
 
   "Tarfful":[{t:4,z:"It's All in the Fur"},{t:4,z:"Better Together"}],
 
@@ -2736,7 +2738,7 @@ const ZETA_TIERS={
 
   "Stormtrooper Han":[{t:3,z:"Bluff"}],
 
-  "t3_m4 (Chromium)":[{t:3,z:"Combat Logic Upgrade"}],
+  "T3-M4 (Chromium)":[{t:3,z:"Combat Logic Upgrade"}],
 
   "Tarfful (Chromium)":[{t:3,z:"Better Together"}],
 
@@ -5220,7 +5222,7 @@ const DEFID = {
 
   "Sun Fac's Geonosian Starfighter":"GEONOSIANSTARFIGHTER1",
 
-  "t3_m4":"T3_M4",
+  "T3-M4":"T3_M4",
 
   "Carth Onasi":"CARTHONASI",
 
@@ -5518,7 +5520,7 @@ function buildUnlockTargets(){
     "Darth Jar Jar":{"Mara Jade Skywalker":6,"The Ronin":6,"Starkiller (Luke Concept)":6,"Stormtrooper (Concept)":6,"Jaxxon":6,"Yoda (Dark Side Vision)":6},
     "Doctor Aphra":{"Hondo Ohnaka":5,"0-0-0":5,"BT-1":5,"Sana Starros":5},
     "Mando (Beskar Armor)":{"The Mandalorian":"S7","IG-11":"S7","Cara Dune":"S7","Greef Karga":"S7","Kuiil":"S7"},
-    "Darth Malak":{"Jedi Knight Revan":0,"Bastila Shan":0,"Jolee Bindo":0,"t3_m4":0,"Mission Vao":0,"Zaalbar":0,"Darth Revan":0,"Bastila Shan (Fallen)":0,"HK-47":0,"Canderous Ordo":0,"Carth Onasi":0,"Juhani":0},
+    "Darth Malak":{"Jedi Knight Revan":0,"Bastila Shan":0,"Jolee Bindo":0,"T3-M4":0,"Mission Vao":0,"Zaalbar":0,"Darth Revan":0,"Bastila Shan (Fallen)":0,"HK-47":0,"Canderous Ordo":0,"Carth Onasi":0,"Juhani":0},
 
   };
 
@@ -5770,7 +5772,7 @@ function updateCacheDisplay(cacheData) {
   if (cacheInfo) {
 
     cacheInfo.innerHTML = `
-      <span>📦 Saved roster: <b>${escHtml(cacheData.playerName)}</b> (${formatAllyCode(cacheData.allyCode)}) · updated ${timeStr}</span>
+      <span>📦 Saved roster: <b>${escHtml(cacheData.playerName)}</b> (${formatAllyCode(cacheData.allyCode)}) · updated ${timeStr}</span>${rpSyncNote(cacheData.srcUpdated)}
       <button class='cache-clear' onclick='clearCache()'>Clear saved roster</button>
     `;
 
@@ -5964,6 +5966,16 @@ function timeAgo(ts){
   return 'just now';
 }
 
+// swgoh.gg only knows a roster as of the player's last profile sync there; say so when that's old.
+function rpSyncNote(iso){
+  if(!iso)return'';
+  const d=new Date(iso);if(isNaN(d))return'';
+  const days=Math.floor((Date.now()-d.getTime())/864e5);
+  const when=d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  if(days<3)return`<span class="rp-sync">swgoh.gg synced your profile on ${when}.</span>`;
+  return`<span class="rp-sync rp-sync-old">⚠ swgoh.gg last synced your profile on ${when}, ${days} days ago, so recent stars, gear and new units won't show. Sync your profile on swgoh.gg, then press Fetch Roster.</span>`;
+}
+
 function processRoster(data, allyCode, sourceLabel){
 
   rp_roster={};
@@ -6081,6 +6093,7 @@ function processRoster(data, allyCode, sourceLabel){
 
     timestamp: Date.now(),
     gp: window.rp_playerGP||0,
+    srcUpdated: data.data?.last_updated||data.last_updated||null,
 
     playerName: data.name || data.data?.name || 'Unknown Player'
 
