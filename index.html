@@ -6890,7 +6890,7 @@ else rp_init();
   <div id="roi-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length (stars, gear to G13, then relics to the level it needs), so quick wins rise and long farms need a big payoff.</p>
+    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length in weeks: the shards still needed for 7 stars at the rate their source gives (nodes are limited by energy, stores like the Guild or Guild Events store by weekly currency), plus gear to G13 and relics to the level it needs. Quick wins rise and long farms need a big payoff. Week counts are rough free-to-play estimates.</p>
     <p id="roi-data-note"></p>
   </details>
 </div>
@@ -7492,17 +7492,63 @@ function roiState(u){
   return'G'+u.gear;
 }
 // Rough farm length in "steps": stars, then gear to G13, then relic levels.
-function roiCost(u,targetR,isShip){
-  if(isShip){const s=u?u.stars:0;return u?Math.max(0,7-s)*1.5:9;}
-  let c=0;
-  if(!u)c+=7;else if(u.stars<7)c+=(7-u.stars);
-  const gear=u?(u.relic>0?13:u.gear):1;
-  c+=Math.max(0,13-gear)*0.4;
-  const r=u?u.relic:0;
-  c+=Math.max(0,targetR-r);
-  return c;
+// Where shards come from, and roughly how many a free-to-play player gets a week.
+// Rates are rough averages, not exact: stores are limited by weekly currency, nodes by energy.
+const ROI_SOURCE_RATE={
+  hard:{label:'hard node',perWeek:35},
+  fleetnode:{label:'fleet hard node',perWeek:25},
+  cantina:{label:'cantina node',perWeek:28},
+  gw:{label:'Galactic War store',perWeek:25},
+  squad:{label:'Squad Arena store',perWeek:20},
+  cantinastore:{label:'Cantina store',perWeek:20},
+  fleetstore:{label:'Fleet Arena store',perWeek:15},
+  guild:{label:'Guild store',perWeek:15},
+  get:{label:'Guild Events store',perWeek:10},
+  shardshop:{label:'Shard Shop',perWeek:5},
+  event:{label:'events only',perWeek:0},
+};
+// Confirmed sources (from the Grogu's Farming Guide on swgoh.wiki, read 1 Jan 2027).
+// Units not listed are assumed: characters from hard nodes, ships from fleet nodes,
+// capital ships from the Guild Events store. Add units here as sources are checked.
+const SHARD_SOURCE={
+  "Negotiator":"get","Malevolence":"get","Wampa":"get","Rebel Officer Leia Organa":"get","Wat Tambor":"get","Ki-Adi-Mundi":"get",
+  "Sun Fac":"guild","Jyn Erso":"guild","General Kenobi":"guild","Han Solo":"guild","Logray":"guild",
+  "CT-7567 \"Rex\"":"fleetstore","CT-21-0408 \"Echo\"":"fleetstore",
+  "Kanan Jarrus":"squad","Nute Gunray":"squad","Cassian Andor":"squad","Admiral Ackbar":"squad","Grand Moff Tarkin":"squad","Mace Windu":"squad","Asajj Ventress":"squad","IG-88":"squad","Princess Leia":"squad",
+  "Garazeb \"Zeb\" Orrelios":"gw","Poggle the Lesser":"gw","Biggs Darklighter":"gw","Wedge Antilles":"gw","K-2SO":"gw",
+  "Chopper":"cantinastore","Bistan":"cantinastore","Ahsoka Tano":"cantinastore","Boba Fett":"cantinastore","Qui-Gon Jinn":"cantinastore","CT-5555 \"Fives\"":"cantinastore","Stormtrooper Han":"cantinastore","Cassian's U-wing":"cantinastore",
+  "General Grievous":"shardshop",
+  "Outrider":"fleetnode","TIE Defender":"fleetnode","Raven's Claw":"fleetnode","TIE Advanced x1":"fleetnode","STAP":"fleetnode","Gauntlet Starfighter":"fleetnode","Anakin's Eta-2 Starfighter":"fleetnode",
+  "Imperial TIE Fighter":"cantina","Ebon Hawk":"cantina","Plo Koon's Jedi Starfighter":"cantina",
+  "Hound's Tooth":"hard","Jango Fett":"hard","Iden Versio":"hard","Vulture Droid":"hard","BTL-B Y-wing Starfighter":"hard","TIE Reaper":"hard","Shoretrooper":"hard","Hyena Bomber":"hard","Imperial TIE Bomber":"hard","Emperor's Shuttle":"hard","Greef Karga":"hard","Imperial Super Commando":"hard",
+};
+const SHARDS_TO_STAR=[0,10,25,50,80,145,230,330]; // total shards to reach each star level
+let ROI_CAPITALS=null;
+function roiSource(name,isShip){
+  const byName={};for(const [n,k] of Object.entries(SHARD_SOURCE))byName[roiNorm(n)]=k;
+  const k=byName[roiNorm(name)];
+  if(k)return{...ROI_SOURCE_RATE[k],confirmed:true};
+  if(!ROI_CAPITALS){ROI_CAPITALS=new Set();Object.values(CAP_SHIP).forEach(a=>a.forEach(x=>ROI_CAPITALS.add(roiNorm(x))));}
+  if(isShip&&ROI_CAPITALS.has(roiNorm(name)))return{...ROI_SOURCE_RATE.get,confirmed:false};
+  return{...(isShip?ROI_SOURCE_RATE.fleetnode:ROI_SOURCE_RATE.hard),confirmed:false};
 }
-function roiFarmLabel(c){return c<=3?'short':c<=8?'medium':'long';}
+// Rough farm length in weeks: shards to 7 stars at the source's weekly rate,
+// then about 0.4 weeks per gear level to G13 and a week per relic level.
+function roiCost(u,targetR,isShip,name){
+  const src=roiSource(name,isShip);
+  const stars=u?u.stars:0;
+  const shards=SHARDS_TO_STAR[7]-SHARDS_TO_STAR[Math.min(7,stars)];
+  let starWeeks=0;
+  if(shards>0)starWeeks=src.perWeek>0?shards/src.perWeek:26; // events only: no steady farm
+  let w=starWeeks;
+  if(!isShip){
+    const gear=u?(u.relic>0?13:u.gear):1;
+    w+=Math.max(0,13-gear)*0.4;
+    w+=Math.max(0,targetR-(u?u.relic:0));
+  }
+  return{weeks:w,starWeeks,src,shards};
+}
+function roiFarmLabel(c){return c<=4?'short':c<=10?'medium':'long';}
 function roiFmt(n){return n>=1000?(Math.round(n/100)/10)+'K':String(n);}
 
 function roiCompute(){
@@ -7528,7 +7574,7 @@ function roiCompute(){
       c.targetR=Math.max(c.targetR,r.neededRelic||0);
       const last=unmet.length===1;
       add(c,'unlock',last?base*1.5:base,null,t.type==='gl'?'GL':'Journey');
-      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base});
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base,gl:t.type==='gl'});
     });
   });
 
@@ -7559,6 +7605,7 @@ function roiCompute(){
   Object.entries(gacRaw).forEach(([k,v])=>{
     const c=cand[k];if(!c)return;
     const best=c._gacSquads.sort((a,b)=>b.seen-a.seen)[0];
+    c._gacBest=best;
     add(c,'gac',(v/gacMax)*8*W.gac,c._syn?null:`In top GAC squads (${best.leader} team seen ${roiFmt(best.seen)} times this season)`);
   });
   // One plain reason per unlock group and per team it joins.
@@ -7566,7 +7613,8 @@ function roiCompute(){
     if(c._unl){
       const u=c._unl.sort((a,b)=>b.v-a.v);const last=u.find(x=>x.last);
       const top=last||u[0];
-      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`Needed for ${top.label}, which you're ${top.pct}% of the way to`:`Needed for ${top.label}`);
+      const verb=top.gl?'Needed for':'Leads to';
+      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`${verb} ${top.label}, which you're ${top.pct}% of the way to`:`${verb} ${top.label}`);
       if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
       c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
     }
@@ -7593,6 +7641,14 @@ function roiCompute(){
   ((PG_PHASES[stage]||{}).paths||[]).forEach(p=>(p.farms||[]).forEach(f=>guide.add(roiNorm(f.name))));
   Object.values(cand).forEach(c=>{if(guide.has(roiNorm(c.name)))add(c,'guide',2*W.guide,`On the Player Guide's ${PG_PHASES[stage].label} farm list`);});
 
+  // Say so when a unit's value is GAC alone, so players see why it's worth investing in.
+  Object.values(cand).forEach(c=>{
+    if(c._gacBest&&!c._syn&&!c.parts.unlock&&(c.parts.gac||0)>=3){
+      const b=c._gacBest;
+      c.reasons.push({v:99,t:`Strong GAC squad that unlocks nothing else: the ${b.leader} team was seen ${roiFmt(b.seen)} times on defense this season, holding ${b.hold}%`});
+    }
+  });
+
   // Score: value (with a bonus for counting in several modes) per farm step.
   const out=[];
   Object.entries(cand).forEach(([k,c])=>{
@@ -7604,8 +7660,8 @@ function roiCompute(){
     if(c.value<=0)return;
     const modes=c.modes.size;
     const v=c.value*(1+0.1*Math.max(0,modes-1));
-    const cost=roiCost(u,tr,c.isShip);
-    out.push({...c,unit:u,tr,cost,modesList:[...c.modes],score:v/(2+cost)});
+    const fc=roiCost(u,tr,c.isShip,c.name);
+    out.push({...c,unit:u,tr,cost:fc.weeks,farm:fc,modesList:[...c.modes],score:v/(2+fc.weeks)});
   });
   out.sort((a,b)=>b.score-a.score);
   return{list:out,stage};
@@ -7632,7 +7688,7 @@ function roi_render(){
       <div class="roi-rank">${i+1}</div>
       <div class="roi-main">
         <div class="roi-name">${escHtml(c.name)}</div>
-        <div class="roi-meta">${roiState(c.unit)} → ${target} · <span class="roi-farm roi-${roiFarmLabel(c.cost)}">${roiFarmLabel(c.cost)} farm</span>${c.modesList.length?` · useful in ${c.modesList.map(escHtml).join(', ')}`:''}</div>
+        <div class="roi-meta">${roiState(c.unit)} → ${target} · <span class="roi-farm roi-${roiFarmLabel(c.cost)}">${roiFarmLabel(c.cost)} farm, about ${Math.max(1,Math.round(c.cost))} week${Math.round(c.cost)>1?'s':''}</span>${c.farm.shards>0?` · shards: ${escHtml(c.farm.src.label)}${c.farm.src.confirmed?'':' (assumed)'}`:''}${c.modesList.length?` · useful in ${c.modesList.map(escHtml).join(', ')}`:''}</div>
         <ul class="roi-why">${rs.map(r=>`<li>${escHtml(r.t)}</li>`).join('')}</ul>
       </div>
       <div class="roi-score" title="Value per farm step">${c.score.toFixed(1)}</div>
