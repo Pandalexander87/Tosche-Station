@@ -186,6 +186,10 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 
 .tab-btn.on{color:#f5c842;border-bottom-color:#f5c842;}
 
+/* the global button.on / button:hover rules paint these yellow-on-yellow; keep them readable */
+.tab-nav .tab-btn,.tab-nav .tab-btn.on{background:none;border-top:none;border-left:none;border-right:none;}
+.tab-nav .tab-btn.on,.tab-nav .tab-btn.on:hover{color:#f5c842;}
+
 /* ═══════ ROSTER PANEL ═══════ */
 
 #panel-scoring{display:none;}
@@ -332,7 +336,7 @@ padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;
 
 transition:opacity .2s;}
 
-.ally-btn:hover{opacity:.85;}
+.ally-btn:hover{opacity:.85;color:#000;border:none;}
 
 .ally-btn:disabled{opacity:.4;cursor:not-allowed;}
 
