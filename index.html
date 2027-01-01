@@ -195,6 +195,23 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 #panel-scoring{display:none;}
 #panel-roster{display:block;padding:16px;}
 #panel-guide{display:none;padding:0;}
+#panel-roi{display:none;padding:16px;}
+.roi-stage{margin-top:6px;color:#8aa;font-size:12px}
+#roi-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.roi-card{display:flex;gap:12px;align-items:flex-start;background:#111820;border:1px solid #1e2a36;border-radius:8px;padding:10px 12px}
+.roi-rank{font-size:18px;font-weight:700;color:#f5c842;min-width:22px;text-align:center}
+.roi-main{flex:1;min-width:0}
+.roi-name{font-size:14px;font-weight:700;color:#fff}
+.roi-meta{font-size:11px;color:#8a96a3;margin-top:2px}
+.roi-farm{padding:1px 6px;border-radius:8px;font-weight:600}
+.roi-short{background:#0f2a18;color:#4ade80}.roi-medium{background:#2a230f;color:#f5c842}.roi-long{background:#2a1212;color:#ff8080}
+.roi-why{margin:6px 0 0;padding-left:16px;color:#cfd6dd;font-size:12px;line-height:1.45}
+.roi-score{font-size:12px;color:#8a96a3;white-space:nowrap}
+.roi-empty{padding:24px;text-align:center;color:#8a96a3;background:#111820;border-radius:8px}
+.roi-empty a{color:#f5c842}
+.roi-how{margin-top:14px;color:#8a96a3;font-size:12px;line-height:1.5}
+.roi-how summary{cursor:pointer;color:#cfd6dd}
+@media(max-width:600px){#panel-roi{padding:10px}.roi-card{padding:8px 10px}}
 
 
 /* ═══════ PLAYER GUIDE TAB ═══════ */
@@ -562,6 +579,7 @@ padding:10px 16px;text-align:center;min-width:90px;}
 
   <button class="tab-btn on" id="tbtn-roster" onclick="switchTab('roster')">🔭 Roster Planner</button>
   <button class="tab-btn" id="tbtn-guide" onclick="switchTab('guide')">📖 Player Guide</button>
+  <button class="tab-btn" id="tbtn-roi" onclick="switchTab('roi')">🎯 Next Farm</button>
 
 </div>
 
@@ -4744,7 +4762,7 @@ render();
 
 function switchTab(tab) {
 
-  ['scoring','roster','guide'].forEach(t => {
+  ['scoring','roster','guide','roi'].forEach(t => {
 
     const p = document.getElementById('panel-'+t);
 
@@ -4755,6 +4773,8 @@ function switchTab(tab) {
     if(b) b.classList.toggle('on', t === tab);
 
   });
+
+  if(tab==='roi' && typeof roi_render==='function') roi_render();
 
 }
 
@@ -5799,6 +5819,7 @@ function loadCachedRoster() {
     const cacheData = JSON.parse(cached);
 
     rp_roster = cacheData.roster;
+    window.rp_playerGP = cacheData.gp || 0;
 
     
 
@@ -6077,11 +6098,12 @@ function processRoster(data, allyCode, sourceLabel){
 
     const isGL=u.data?.is_galactic_legend??u.is_galactic_legend??false;
 
-    rp_roster[id]={relic:apiRelicToGame(rt),gear:gl,stars:st,isGL:isGL};
+    rp_roster[id]={relic:apiRelicToGame(rt),gear:gl,stars:st,isGL:isGL,name:u.data?.name||u.name||''};
 
   }
 
   const count=Object.keys(rp_roster).length;
+  window.rp_playerGP=data.data?.galactic_power||data.galactic_power||0;
 
   console.log('[DEBUG] Processed roster, total characters:', count);
 
@@ -6172,6 +6194,7 @@ function processRoster(data, allyCode, sourceLabel){
     roster: rp_roster,
 
     timestamp: Date.now(),
+    gp: window.rp_playerGP||0,
 
     playerName: data.name || data.data?.name || 'Unknown Player'
 
@@ -6853,6 +6876,26 @@ else rp_init();
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════
+     NEXT FARM (ROI) TAB
+════════════════════════════════════════════════════════════ -->
+<div id="panel-roi">
+  <div class="rp-hero">
+    <div class="rp-hero-text">
+      <h2>🎯 Next Farm</h2>
+      <p>Your best next characters to farm, from your roster: what each one unlocks, how much it adds in GAC and other modes, and how long the farm is.</p>
+      <div class="roi-stage" id="roi-stage"></div>
+    </div>
+  </div>
+  <div id="roi-list"></div>
+  <details class="roi-how">
+    <summary>How this is worked out</summary>
+    <p>Each character gets value for: being needed for a Galactic Legend or journey you haven't unlocked (more the closer you are, most for the last piece); GAC, from how often its squads are placed on defense and how often they hold on swgoh.gg, plus how many players actually apply its zetas and omicrons; fitting a top GAC team led by someone you already have; assault battles, raids and capital ships; and the Player Guide list for your stage. Counting in several modes adds a bonus. That value is divided by the farm length (stars, gear to G13, then relics to the level it needs), so quick wins rise and long farms need a big payoff.</p>
+    <p id="roi-data-note"></p>
+  </details>
+</div>
+
+
 <script>
 const PG_PHASES = {
   beginner: {
@@ -7363,6 +7406,239 @@ function pgRender() {
   }).join('');
 }
 pgRender();
+</script>
+<script>
+// ════════════════════════════════════════════════════════════
+// NEXT FARM (ROI) TAB
+// Ranks what a player should farm next from their fetched roster.
+// Reuses: rp_roster + buildUnlockTargets()/computeGap() (GL & journey
+// progress), chars[] (assault battles, raids, capital ships),
+// META_WEIGHTS (swgoh.gg zeta/omicron adoption rates) and PG_PHASES
+// (Player Guide farm lists by account stage).
+// GAC impact comes from GAC_SQUADS below: real squad usage and hold rates.
+// ════════════════════════════════════════════════════════════
+
+// swgoh.gg "Best SWGOH Teams" (GAC 5v5, defense, sorted by count), top squads.
+// Each row: [units, leader first | times seen | hold %].
+// swgoh.gg puts this page behind a bot check, so the site can't read it live:
+// refresh these rows from https://swgoh.gg/gac/squads/ each GAC season.
+const GAC_SQUADS={season:86,read:'1 Jan 2027',battles:'1.75M',rows:[
+ ["Ahsoka Tano|Ezra Bridger (Exile)|General Syndulla|Huyang|Padawan Sabine Wren",110000,13],
+ ["Lord Vader|CC-1119 \"Appo\"|Disguised Clone Trooper|CX-2|RC-1262 \"Scorch\"",101000,19],
+ ["Pirate King Hondo Ohnaka|Brutus|Captain Silvo|SM-33|Vane",82400,11],
+ ["Jabba the Hutt|Boba Fett|Boushh (Leia Organa)|Krrsantan|Skiff Guard (Lando Calrissian)",54200,32],
+ ["Cassian Andor (Undercover)|Cinta Kaz|Kleya Marki|Luthen Rael|Vel Sartha",46100,13],
+ ["Jabba the Hutt|Boushh (Leia Organa)|Embo|Krrsantan|Skiff Guard (Lando Calrissian)",45900,32],
+ ["Jedi Master Mace Windu|Aayla Secura|Depa Billaba|Jocasta Nu|Temple Guard",40300,11],
+ ["Boss Nass|Gungan Boomadier|Captain Tarpals|Gungan Phalanx|Jar Jar Binks",38300,6],
+ ["The Stranger|Barriss Offee|Maul (Hate-Fueled)|Starkiller|Visas Marr",35700,49],
+ ["Emperor Palpatine|Grand Moff Tarkin|Mara Jade, The Emperor's Hand|Royal Guard|Darth Vader (Duel's End)",34200,15],
+ ["Third Sister|Fifth Brother|Grand Inquisitor|Inquisitor Barriss|Seventh Sister",31600,28],
+ ["The Mandalorian and Grogu|Colonel Ward|Cara Dune|Grogu & Anzellans|Zeb Orrelios (New Republic Pilot)",29300,46],
+ ["Great Mothers|Death Trooper (Peridea)|Morgan Elsbeth|Nightsister Spirit|Night Trooper",25700,17],
+ ["Darth Jar Jar|Darth Sidious|Darth Maul|The Ronin|Yoda (Dark Side Vision)",23900,15],
+ ["Jabba the Hutt|Boba Fett|Boushh (Leia Organa)|Embo|Krrsantan",23200,33],
+ ["Major Partagaz|Dedra Meero|Director Krennic|Imperial Probe Droid|KX Security Droid",22500,9],
+ ["Captain Carson Teva|Adelphi Ranger|C-3PO|Chopper|R5-D4",21000,23],
+ ["General Skywalker|ARC Trooper|CT-21-0408 \"Echo\"|CT-5555 \"Fives\"|CT-7567 \"Rex\"",18000,18],
+ ["The Stranger|Mara Jade Skywalker|Maul (Hate-Fueled)|Starkiller|Visas Marr",17800,42],
+ ["Darth Jar Jar|Darth Traya|Savage Opress|The Ronin|Yoda (Dark Side Vision)",17200,37],
+ ["Third Sister|Eighth Brother|Fifth Brother|Grand Inquisitor|Seventh Sister",14800,12],
+ ["Rey|Barriss Offee|Ben Solo|Cal Kestis|Zaalbar",14300,23],
+ ["Rey|Barriss Offee|Ben Solo|Cal Kestis|General Kenobi",13900,25],
+ ["Embo & Keibu|Aurra Sing|Mercenary Guard Droid (B1)|Cad Bane|Fennec Shand",12600,24],
+ ["Jedi Master Mace Windu|Depa Billaba|Jocasta Nu|Kelleran Beq|Temple Guard",11600,6],
+ ["Pirate King Hondo Ohnaka|Brutus|Captain Silvo|Hondo Ohnaka|Vane",11600,15],
+]};
+
+const roiNorm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Names swgoh.gg uses that differ from this site's tables.
+const ROI_ALIAS={"mercenaryguarddroidb1":"Mercenary Guard Droid (B1)"};
+
+// How much each kind of value counts at each account stage (Player Guide phases).
+// Early accounts gain most from unlocks and events; GAC matters more later.
+const ROI_STAGE_W={
+  beginner:{unlock:1.3,events:1.2,gac:0.6,synergy:0.8,guide:1.2},
+  mid:     {unlock:1.1,events:1.0,gac:1.0,synergy:1.0,guide:1.0},
+  end:     {unlock:0.9,events:0.8,gac:1.4,synergy:1.3,guide:0.8},
+};
+
+function roiStage(){
+  const gp=(window.rp_playerGP)||0;
+  if(gp>=12e6)return'end';
+  if(gp>=4e6)return'mid';
+  if(gp>0)return'beginner';
+  // No GP saved (older cache): guess from how many GLs they own.
+  const gls=Object.values(rp_roster).filter(u=>u.isGL&&u.stars>=7).length;
+  return gls>=4?'end':gls>=1?'mid':'beginner';
+}
+
+// Find a unit in the player's roster by name (roster names come from swgoh.gg).
+function roiRosterIndex(){
+  const byName={};
+  for(const [id,u] of Object.entries(rp_roster)){if(u.name)byName[roiNorm(u.name)]=id;}
+  for(const [n,id] of Object.entries(DEFID)){const k=roiNorm(n);if(!byName[k]&&rp_roster[String(id).toUpperCase()])byName[k]=String(id).toUpperCase();}
+  return byName;
+}
+function roiUnit(name,idx){
+  const k=roiNorm(name);
+  const id=idx[k]||(DEFID[name]?String(DEFID[name]).toUpperCase():null);
+  return id?rp_roster[id]||null:null;
+}
+function roiState(u){
+  if(!u)return'not unlocked';
+  if(u.stars<7)return u.stars+'★';
+  if(u.relic>0)return'R'+u.relic;
+  return'G'+u.gear;
+}
+// Rough farm length in "steps": stars, then gear to G13, then relic levels.
+function roiCost(u,targetR,isShip){
+  if(isShip){const s=u?u.stars:0;return u?Math.max(0,7-s)*1.5:9;}
+  let c=0;
+  if(!u)c+=7;else if(u.stars<7)c+=(7-u.stars);
+  const gear=u?(u.relic>0?13:u.gear):1;
+  c+=Math.max(0,13-gear)*0.4;
+  const r=u?u.relic:0;
+  c+=Math.max(0,targetR-r);
+  return c;
+}
+function roiFarmLabel(c){return c<=3?'short':c<=8?'medium':'long';}
+function roiFmt(n){return n>=1000?(Math.round(n/100)/10)+'K':String(n);}
+
+function roiCompute(){
+  const idx=roiRosterIndex();
+  const stage=roiStage();
+  const W=ROI_STAGE_W[stage];
+  const cand={}; // key: normalised name
+  const get=(name)=>{const k=roiNorm(ROI_ALIAS[roiNorm(name)]||name);return cand[k]||(cand[k]={name:ROI_ALIAS[roiNorm(name)]||name,value:0,targetR:0,isShip:false,reasons:[],modes:new Set(),parts:{}});};
+  const add=(c,part,v,reason,mode)=>{if(v<=0)return;c.value+=v;c.parts[part]=(c.parts[part]||0)+v;if(reason)c.reasons.push({v,t:reason});if(mode)c.modes.add(mode);};
+
+  // 1. GL and journey unlocks the player hasn't finished (existing planner data).
+  const locked=new Set();
+  (rp_targets.length?rp_targets:buildUnlockTargets()).forEach(t=>{
+    if(t.unlockName)locked.add(roiNorm(t.unlockName));
+    const g=computeGap(t);
+    if(g.pct>=100)return;
+    const unmet=g.reqs.filter(r=>!r.met);
+    const base=(t.type==='gl'?12:7)*(0.4+0.6*g.pct/100)*W.unlock;
+    const label=(t.unlockName||t.name).replace(/\s*\(GL\)$/,'')+(t.type==='gl'?' (Galactic Legend)':' (journey)');
+    unmet.forEach(r=>{
+      const c=get(r.name);
+      if(r.isShip||r.starsOnly)c.isShip=!!r.isShip;
+      c.targetR=Math.max(c.targetR,r.neededRelic||0);
+      const last=unmet.length===1;
+      add(c,'unlock',last?base*1.5:base,null,t.type==='gl'?'GL':'Journey');
+      (c._unl=c._unl||[]).push({label,pct:g.pct,last,v:last?base*1.5:base});
+    });
+  });
+
+  // 2. GAC: how often its squads are placed on defense and how often they hold (swgoh.gg).
+  const ownedLeader=n=>{const u=roiUnit(n,idx);return u&&u.stars>=7&&(u.isGL||u.relic>=5);};
+  let gacMax=1;const gacRaw={};
+  GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
+    units.split('|').forEach(n=>{const k=roiNorm(n);gacRaw[k]=(gacRaw[k]||0)+seen*(0.5+hold/100);});
+  });
+  Object.values(gacRaw).forEach(v=>{if(v>gacMax)gacMax=v;});
+  GAC_SQUADS.rows.forEach(([units,seen,hold])=>{
+    const list=units.split('|');
+    const leader=list[0];
+    list.forEach((n,i)=>{
+      const c=get(n);
+      c.targetR=Math.max(c.targetR,7);
+      c.modes.add('GAC');
+      c._gacSquads=(c._gacSquads||[]);c._gacSquads.push({leader,seen,hold});
+      // 3. Synergy: it slots into a top squad led by someone the player already has.
+      if(i>0&&ownedLeader(leader)){
+        const v=(seen/10000)*(0.5+hold/100)*2*W.synergy;
+        add(c,'synergy',v,null);
+        const sy=(c._syn=c._syn||{});const e=sy[leader]||(sy[leader]={seen:0,hold:0,v:0});
+        e.seen+=seen;e.hold=Math.max(e.hold,hold);e.v+=v;
+      }
+    });
+  });
+  Object.entries(gacRaw).forEach(([k,v])=>{
+    const c=cand[k];if(!c)return;
+    const best=c._gacSquads.sort((a,b)=>b.seen-a.seen)[0];
+    add(c,'gac',(v/gacMax)*8*W.gac,c._syn?null:`In top GAC squads (${best.leader} team seen ${roiFmt(best.seen)} times this season)`);
+  });
+  // One plain reason per unlock group and per team it joins.
+  Object.values(cand).forEach(c=>{
+    if(c._unl){
+      const u=c._unl.sort((a,b)=>b.v-a.v);const last=u.find(x=>x.last);
+      const top=last||u[0];
+      let t=last?`Last piece you need for ${top.label}`:(top.pct>0?`Needed for ${top.label}, which you're ${top.pct}% of the way to`:`Needed for ${top.label}`);
+      if(u.length>1)t+=` (and ${u.length-1} more unlock${u.length>2?'s':''})`;
+      c.reasons.push({v:u.reduce((a,x)=>a+x.v,0),t});
+    }
+    if(c._syn)Object.entries(c._syn).forEach(([l,e])=>c.reasons.push({v:e.v,t:`Joins your ${l} team, a top GAC defense (seen ${roiFmt(e.seen)} times, holds up to ${e.hold}%)`}));
+  });
+  // Zeta/omicron adoption on swgoh.gg (how many players actually apply them).
+  Object.values(cand).forEach(c=>{
+    const mw=META_WEIGHTS[c.name]||0;
+    if(mw>=2)add(c,'gac',mw*0.6*W.gac,`Players widely apply its zetas and omicrons (adoption score ${mw.toFixed(1)})`);
+  });
+
+  // 4. Other modes: assault battles, raids, capital ships (existing tables).
+  const charByName={};chars.forEach(ch=>charByName[roiNorm(ch.n)]=ch);
+  Object.values(cand).forEach(c=>{
+    const ch=charByName[roiNorm(c.name)];if(!ch)return;
+    if(ch.abList.length){add(c,'events',ch.abList.length*1.5*W.events,`Counts in ${ch.abList.length} assault battle${ch.abList.length>1?'s':''} (${ch.abList.slice(0,2).join(', ')}${ch.abList.length>2?'…':''})`,'Assault battles');}
+    if(ch.raidList.length){add(c,'events',ch.raidList.length*1.5*W.events,`Usable in the ${ch.raidList.join(' and ')} raid${ch.raidList.length>1?'s':''}`,'Raids');}
+    if(ch.capShips.length){add(c,'events',ch.capShips.length*1.5*W.events,`Crews or unlocks ${ch.capShips.join(', ')}`,'Fleet');}
+    if(ch.cq)c.modes.add('Conquest');
+  });
+
+  // 5. Player Guide farm list for their stage.
+  const guide=new Set();
+  ((PG_PHASES[stage]||{}).paths||[]).forEach(p=>(p.farms||[]).forEach(f=>guide.add(roiNorm(f.name))));
+  Object.values(cand).forEach(c=>{if(guide.has(roiNorm(c.name)))add(c,'guide',2*W.guide,`On the Player Guide's ${PG_PHASES[stage].label} farm list`);});
+
+  // Score: value (with a bonus for counting in several modes) per farm step.
+  const out=[];
+  Object.entries(cand).forEach(([k,c])=>{
+    if(locked.has(k))return; // GLs and journey rewards are unlocked, not farmed
+    const u=roiUnit(c.name,idx);
+    const tr=Math.max(c.targetR,c.isShip?0:5);
+    if(u&&!c.isShip&&u.stars>=7&&u.relic>=tr)return; // already built
+    if(u&&c.isShip&&u.stars>=7)return;
+    if(c.value<=0)return;
+    const modes=c.modes.size;
+    const v=c.value*(1+0.1*Math.max(0,modes-1));
+    const cost=roiCost(u,tr,c.isShip);
+    out.push({...c,unit:u,tr,cost,modesList:[...c.modes],score:v/(2+cost)});
+  });
+  out.sort((a,b)=>b.score-a.score);
+  return{list:out,stage};
+}
+
+function roi_render(){
+  const dn=document.getElementById('roi-data-note');
+  if(dn)dn.textContent=`GAC squad data: swgoh.gg Season ${GAC_SQUADS.season}, 5v5 defense, ${GAC_SQUADS.battles} battles, read ${GAC_SQUADS.read}.`;
+  const box=document.getElementById('roi-list');
+  if(!box)return;
+  if(!Object.keys(rp_roster).length){
+    box.innerHTML=`<div class="roi-empty">Fetch your roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab first, then come back here.</div>`;
+    document.getElementById('roi-stage').textContent='';
+    return;
+  }
+  const {list,stage}=roiCompute();
+  document.getElementById('roi-stage').textContent=`Weighted for a ${PG_PHASES[stage].label.toLowerCase()} account (${PG_PHASES[stage].gp}).`;
+  const top=list.slice(0,10);
+  if(!top.length){box.innerHTML='<div class="roi-empty">Nothing left to suggest: everything we track is built.</div>';return;}
+  box.innerHTML=top.map((c,i)=>{
+    const rs=c.reasons.sort((a,b)=>b.v-a.v).filter((r,j,a)=>a.findIndex(x=>x.t===r.t)===j).slice(0,3);
+    const target=c.isShip?'7★':'R'+c.tr;
+    return `<div class="roi-card">
+      <div class="roi-rank">${i+1}</div>
+      <div class="roi-main">
+        <div class="roi-name">${escHtml(c.name)}</div>
+        <div class="roi-meta">${roiState(c.unit)} → ${target} · <span class="roi-farm roi-${roiFarmLabel(c.cost)}">${roiFarmLabel(c.cost)} farm</span>${c.modesList.length?` · useful in ${c.modesList.map(escHtml).join(', ')}`:''}</div>
+        <ul class="roi-why">${rs.map(r=>`<li>${escHtml(r.t)}</li>`).join('')}</ul>
+      </div>
+      <div class="roi-score" title="Value per farm step">${c.score.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+}
 </script>
 
 
