@@ -5328,6 +5328,55 @@ const DEFID = {
   "Magnaguard":"MAGNAGUARD","Plo Koon's Jedi Starfighter":"BLADEOFDORIN","Jedi Consular's Starfighter":"JEDISTARFIGHTERCONSULAR"
 };
 
+// ════════════════════════════════════════════════════════════
+// NEW UNLOCKS: ADD NEW JOURNEYS HERE
+// One entry per unlock is all it takes; older ones are still spread over the maps above.
+//   kind  'jg' (journey), 'gl' or 'guild'
+//   gives [name, swgoh.gg base id] of the unit it unlocks
+//   needs {unit: level}. Levels: 'R7' relic, 'G12' gear, '5★' stars only.
+//         Add a trailing '?' ('R5?') when the level is advice and the game only asks for 7★.
+//   any   optional {pick, of, level, names}: any N units from a group
+//   ids   base ids of units DEFID doesn't know yet
+//   note  one line shown on the card.  src: where it was read, and when
+// Then run: node tools/check-unlocks.js
+// ════════════════════════════════════════════════════════════
+const GUILD_SHARDS='Each win earns your guild 1 shard, up to 50 per event.';
+const NEW_UNLOCKS=[
+  {kind:'guild',name:'Third Sister',gives:['Third Sister','THIRDSISTER'],
+   needs:{"Grand Inquisitor":'R7'},
+   any:{pick:4,of:'other Inquisitors',level:'R7',names:["Fifth Brother","Seventh Sister","Eighth Brother","Ninth Sister","Second Sister"]},
+   note:'Rise of the Empire, Tatooine special mission. '+GUILD_SHARDS,
+   src:'swgoh.wiki Rise of the Empire/Zone Information, 2 Jan 2027'},
+  {kind:'guild',name:'Ki-Adi-Mundi',gives:['Ki-Adi-Mundi','KIADIMUNDI'],
+   needs:{"Shaak Ti":'R5?',"ARC Trooper":'R5?'},
+   any:{pick:3,of:'other clone troopers',level:'R5?',names:["CT-7567 \"Rex\"","CT-5555 \"Fives\"","CT-21-0408 \"Echo\"","Captain Rex","CC-2224 \"Cody\"","Clone Sergeant - Phase I","Kix","Hunter","Tech","Wrecker","Echo"]},
+   note:'Republic Offensive (Geonosis), Phase 3 special mission. The game asks for 7★ and 22,000 power; R5 is what players report needing to win. '+GUILD_SHARDS,
+   src:'swgoh.gg journey guide, swgoh.wiki Republic Offensive, EA forums "KAM Ready Requirements", 2 Jan 2027'},
+  {kind:'guild',name:'Wat Tambor',gives:['Wat Tambor','WATTAMBOR'],
+   needs:{"Geonosian Brood Alpha":'G12?',"Geonosian Soldier":'G12?',"Geonosian Spy":'G12?',"Poggle the Lesser":'G12?',"Sun Fac":'G12?'},
+   note:'Separatist Might (Geonosis), Phase 3 special mission. The game asks for 7★ and 16,500 power; about G12 is what players report needing to win. '+GUILD_SHARDS,
+   src:'swgoh.gg journey guide, swgoh.wiki Separatist Might, EA forums "Wat Tambor shards - minimum gear", 2 Jan 2027'},
+  {kind:'guild',name:'Rebel Officer Leia Organa',gives:['Rebel Officer Leia Organa','HOTHLEIA'],
+   needs:{"Hoth Rebel Soldier":'5★'},
+   note:'Rebel Assault (Hoth), Phase 3 special mission. Bring Hoth Rebel Soldier and any other Light Side units at 5★. No advised gear found. '+GUILD_SHARDS,
+   src:'swgoh.gg journey guide, swgoh.wiki Rebel Assault, 2 Jan 2027'},
+  {kind:'guild',name:'Imperial Probe Droid',gives:['Imperial Probe Droid','IMPERIALPROBEDROID'],
+   needs:{"General Veers":'5★',"Colonel Starck":'5★'},
+   any:{pick:3,of:'other Imperial Troopers',level:'5★',names:["Admiral Piett","Dark Trooper","Death Trooper","Iden Versio","Moff Gideon","Range Trooper","Scout Trooper","Shoretrooper","Snowtrooper","Stormtrooper"]},
+   note:'Imperial Retaliation (Hoth), Phase 3 special mission. No advised gear found. '+GUILD_SHARDS,
+   src:'swgoh.gg journey guide, swgoh.wiki Imperial Retaliation, 2 Jan 2027'},
+];
+NEW_UNLOCKS.forEach(u=>{Object.assign(DEFID,u.ids||{});DEFID[u.gives[0]]=DEFID[u.gives[0]]||u.gives[1];});
+// 'R7', 'G12', '5★', with '?' for advice, into the planner's requirement shape
+function unlockReq(name,level,pool){
+  const m=/^(?:([RG])(\d+)(\?)?|(\d)★)$/.exec(level);
+  if(!m)throw new Error('Bad level "'+level+'" for '+name);
+  const base={name,defId:DEFID[name]||null,isShip:false,...(pool===undefined?{}:{pool})};
+  if(m[4])return{...base,neededRelic:+m[4],starsOnly:true,label:level};
+  const n=+m[2],relic=m[1]==='R',text=m[1]+n;
+  return{...base,neededRelic:relic?n:0,...(relic?{}:{needGear:n}),...(m[3]?{advised:true}:{}),label:'7★ '+(m[3]?'('+text+' advised)':text)};
+}
+
 function parseRelicNeeded(label){
 
   // Check for ship star requirement (S prefix)
@@ -5387,7 +5436,7 @@ function buildUnlockTargets(){
 
     const avgRelic = relicReqs.length ? totalRelics / relicReqs.length : 0;
 
-    const typeBonus = type === 'gl' ? 100 : 50; // GLs worth more than JG
+    const typeBonus = type === 'gl' ? 100 : type === 'guild' ? 0 : 50; // GLs worth more than JG
 
     // An any-5-of-15 pool counts as 5 units of average value, not 15
     const share = r => pools && r.pool !== undefined ? pools[r.pool].pick / pools[r.pool].names.length : 1;
@@ -5754,6 +5803,11 @@ function buildUnlockTargets(){
 
   }
 
+  for(const u of NEW_UNLOCKS){
+    const pools=u.any?[{pick:u.any.pick,of:u.any.of,names:u.any.names}]:null;
+    const reqs=[...Object.entries(u.needs).map(([n,l])=>unlockReq(n,l)),...(u.any?u.any.names.map(n=>unlockReq(n,u.any.level,0)):[])];
+    targets.push({id:u.kind+'_'+u.name,name:u.name,unlockName:u.gives[0],type:u.kind,score:calculateScore(reqs,u.kind,pools),reqs,pools,note:u.note});
+  }
   return targets;
 
 }
@@ -6305,7 +6359,7 @@ el.className='rp-status '+(cls||'');
 function rp_pickSquad(target){
   if(!target.pools)return target.reqs;
   const idx=roiRosterIndex();
-  const eventOnly=new Set([...rp_targets.map(t=>t.unlockName),...chars.filter(c=>c.cq).map(c=>c.n)].map(roiNorm));
+  const eventOnly=new Set([...rp_targets.filter(t=>t.type!=='guild').map(t=>t.unlockName),...chars.filter(c=>c.cq).map(c=>c.n)].map(roiNorm));
   // Units not owned yet rank behind when their shard source is a guess, and last when they
   // only come from an event or Conquest.
   const keep=new Set();
@@ -6359,7 +6413,7 @@ if (target.type === 'gl' && target.unlockName) {
 
 // If this is a JG unlock and you already have the character at 7*, it's completed!
 
-if (target.type === 'jg' && target.unlockName) {
+if (target.type !== 'gl' && target.unlockName) {
 
   const unlockDefId = DEFID[target.unlockName];
 
@@ -6572,6 +6626,7 @@ items=items.filter(it=>{
 if(rp_filter==='gl')return it.type==='gl';
 
 if(rp_filter==='jg')return it.type==='jg';
+if(rp_filter==='guild')return it.type==='guild';
 
 if(rp_filter==='incomplete')return it.gap.pct<100;
 
@@ -6612,6 +6667,7 @@ const total=rp_targets.length;
 document.getElementById('rp-stats-bar').innerHTML=` <div class='rp-stat'><div class='sv'>${total}</div><div class='sl'>Unlocks Tracked</div></div> <div class='rp-stat'><div class='sv' style='color:#33ee66'>${ready}</div><div class='sl'>Ready Now</div></div> <div class='rp-stat'><div class='sv' style='color:#f5c842'>${close}</div><div class='sl'>75%+ Done</div></div> <div class='rp-stat'><div class='sv' style='color:#ff5555'>${total-ready-close}</div><div class='sl'>Far Away</div></div> <div class='rp-stat'><div class='sv'>${Object.keys(rp_roster).length}</div><div class='sl'>Chars Owned</div></div>`;
 
 // Cards
+document.getElementById('rp-guild-note').style.display=rp_filter==='guild'?'block':'none';
 
 const grid=document.getElementById('rp-grid');
 
@@ -6629,7 +6685,7 @@ const typeLbl=it.type==='gl'
 
 ?'<span class="uc-type gl">GL</span>'
 
-:'<span class="uc-type jg">Journey</span>';
+:`<span class="uc-type jg">${it.type==='guild'?'Guild':'Journey'}</span>`;
 
 const roiStr=gap.pct===100?'✅ Ready':roi.toFixed(1);
 
@@ -6742,10 +6798,11 @@ return`<div class='unlock-card'>
   ${it.pools&&pct<100?`<div class='uc-note'>${it.name==='Darth Malak'?'Each side needs its Revan and any 4 of its other 5 units':`Needs any ${it.pools[0].pick} ${it.pools[0].of}`}. Showing the ones you are closest to.</div>`:''}
 
   ${adviceNote}
+  ${it.note?`<div class='uc-note'>${it.note}</div>`:''}
 
   <div class='uc-reqs' id='reqs-${it.id}'>${reqRows}</div>
 
-  <div class='uc-toggle' onclick='toggleCard("${it.id}")'>&#9660; Show ${gap.reqs.length} requirements</div>
+  <div class='uc-toggle' onclick='toggleCard("${it.id}")'>&#9660; Show ${gap.reqs.length} requirement${gap.reqs.length===1?'':'s'}</div>
 
 </div>`;
 
@@ -6767,7 +6824,7 @@ if(tog)tog.textContent=el.classList.contains('open')
 
 ?'\u25b2 Hide requirements'
 
-:'\u25bc Show '+el.children.length+' requirements';
+:'\u25bc Show '+el.children.length+(el.children.length===1?' requirement':' requirements');
 
 }
 
@@ -6849,6 +6906,8 @@ else rp_init();
 
   <button class="rp-flt" data-rf="jg" onclick="rp_setFilter(this,'jg')">Journey Guide</button>
 
+  <button class="rp-flt" data-rf="guild" onclick="rp_setFilter(this,'guild')">Guild Journeys</button>
+
   <button class="rp-flt" data-rf="incomplete" onclick="rp_setFilter(this,'incomplete')">Incomplete</button>
 
   <button class="rp-flt" data-rf="ready" onclick="rp_setFilter(this,'ready')">Ready Now ✅</button>
@@ -6878,6 +6937,8 @@ else rp_init();
 </div>
 
 <!-- cards grid -->
+
+<div class="roi-sub" id="rp-guild-note" style="display:none;margin-bottom:12px">Progress here is your own squad, not your guild's shard count. Han Solo, Darth Traya and General Kenobi also come from guild raids, but they ask nothing of your roster, so they have no card.</div>
 
 <div class="unlock-grid" id="rp-grid"></div>
 
@@ -7663,6 +7724,8 @@ function roiCompute(){
   const locked=new Set();
   const unlocks=[];
   (rp_targets.length?rp_targets:buildUnlockTargets()).forEach(t=>{
+    // Guild journeys hang on the whole guild's wins, so a player's own weeks don't measure them
+    if(t.type==='guild')return;
     if(t.unlockName)locked.add(roiNorm(t.unlockName));
     const g=computeGap(t);
     if(g.pct>=100)return;
