@@ -2998,7 +2998,7 @@ const D=[
 
  o:[{t:"S",m:"GAC",x:"Chimaera fleet + IR GAC"},{t:"A",m:"TW",x:"TW Empire defense"}]},
 
-{n:"C-3PO",s:"Rebel — JML + Jabba + GLO req",jg:1,lst:0,cq:0,r:7,gac:"CLS",
+{n:"C-3PO",s:"Rebel — JML + Jabba req",jg:1,lst:0,cq:0,r:7,gac:"CLS",
 
  ship:0,sbp:"Rebel faction (Endor)",ab:0,raid:0,o:[]},
 
@@ -3078,7 +3078,7 @@ const D=[
 
  o:[{t:"A",m:"TW",x:"Sense Weakness — TW Kyber"},{t:"A",m:"GAC",x:"Jedi Vanguard consistency"}]},
 
-{n:"Fennec Shand",s:"Bounty Hunter — Jabba + GLO req",jg:0,lst:1,cq:0,r:7,gac:"BH",
+{n:"Fennec Shand",s:"Bounty Hunter — Jabba req",jg:0,lst:1,cq:0,r:7,gac:"BH",
 
  ship:0,sbp:0,ab:0,raid:0,
 
@@ -6389,125 +6389,52 @@ if (target.type === 'jg' && target.unlockName) {
 
 }
 
-let totalNeeded=0,totalHave=0,totalGap=0;
-
-let debugInfo = { target: target.name, lookups: [] };
-
+// Progress is measured in weeks of work, from Next Farm's estimate: shards, gear and relic
+// levels all count, and R8 to R9 counts for more than R2 to R3. Levels left are counted
+// separately as stars, gear and relics, because one of each isn't the same amount of work.
+let weeksTotal=0,weeksLeft=0;
+const left={star:0,gear:0,relic:0};
 const reqs=target.reqs.map(r=>{
-
-const defId=r.defId?r.defId.toUpperCase():null;
-
-const entry=defId?(rp_roster[defId]||null):null;
-
-// Debug: track lookup results
-
-if (debugInfo.lookups.length < 3) { // Only log first 3 to avoid spam
-
-  debugInfo.lookups.push({
-
-    char: r.name,
-
-    defId: defId,
-
-    found: !!entry,
-
-    yourRelic: entry ? entry.relic : 'NOT FOUND',
-
-    neededRelic: r.neededRelic
-
-  });
-
-}
-
-// Debug: Special logging for Emperor Palpatine and Grand Master Yoda
-
-if (r.name === "Emperor Palpatine" || r.name === "Grand Master Yoda") {
-
-  console.log('[DEBUG] Looking up', r.name, '| defId:', defId, '| Found:', !!entry, '| Your relic:', entry ? entry.relic : 'NOT IN ROSTER');
-
-}
-
-const yourRelic=entry?entry.relic:-1;
-
-const yourGear=entry?entry.gear:0;
-
+const entry=r.defId?(rp_roster[r.defId.toUpperCase()]||null):null;
+const starsOnly=r.isShip||r.starsOnly;
 const yourStars=entry?entry.stars:0;
-
+const yourRelic=entry?(starsOnly?0:entry.relic):-1;
+const yourGear=entry&&!starsOnly?entry.gear:0;
 const needed=r.neededRelic;
-
-let gap=0,met=false;
-
-// Ships: compare stars, not relics (ships don't have gear/relic)
-
-if(r.isShip || r.starsOnly){
-  met = yourStars >= needed;
-
-  gap = met ? 0 : Math.max(0, needed - yourStars);
-
-  totalNeeded += needed;
-
-  totalHave += Math.min(yourStars, needed);
-
-  // For ships: set yourRelic to -1 if not owned, 0 if owned (gear doesn't apply)
-
-  totalGap+=gap;
-
-  return{...r,yourStars,met,gap,yourRelic:entry?0:-1,yourGear:0};
-
+const miss={star:0,gear:0,relic:0};
+let met;
+if(starsOnly){
+  // Ships and star-only units: compare stars
+  met=yourStars>=needed;
+  if(!met)miss.star=needed-yourStars;
 }else if(needed===0){
-
-  // Character gear target: 7★ plus G12 (required) or the journey's advised gear
-  const tg = r.needGear || 12;
-
-  const hasStars = yourStars >= 7;
-
-  const hasGear = entry && (entry.gear >= tg || entry.relic >= 1);
-
-  met = hasStars && hasGear;
-
-  const starHave = entry ? Math.min(Math.max(yourStars - 1, 0), 6) : 0;
-
-  const gearHave = entry ? (yourRelic >= 1 ? tg - 1 : Math.min(Math.max(yourGear - 1, 0), tg - 1)) : 0;
-
-  gap = met ? 0 : (tg + 5 - (starHave + gearHave));
-
-  totalNeeded += tg + 5;
-
-  totalHave += met ? tg + 5 : (starHave + gearHave);
-
+  // 7★ plus G12 (required) or the journey's advised gear
+  const tg=r.needGear||12;
+  met=!!entry&&yourStars>=7&&(yourGear>=tg||yourRelic>=1);
+  if(!met){
+    miss.star=Math.max(0,7-yourStars);
+    miss.gear=yourRelic>=1?0:Math.max(0,tg-Math.max(1,yourGear));
+  }
 }else{
-
-  // Character relic requirement
+  // Relic level: the stars and the gear up to G13 come first
   met=yourRelic>=needed;
-  gap=met?0:Math.max(0,needed-Math.max(0,yourRelic));
-  // Full journey: G1→G13 (13 gear) + R0→R5 (relic levels)
-  totalNeeded += 13 + needed;
-  if(yourRelic >= 0) {
-    totalHave += Math.min(yourGear, 13) + Math.min(yourRelic, needed);
-  } else {
-    totalHave += 0; // Not owned
+  if(!met){
+    miss.star=Math.max(0,7-yourStars);
+    miss.gear=yourRelic>=1?0:Math.max(0,13-Math.max(1,yourGear));
+    miss.relic=needed-Math.max(0,yourRelic);
   }
 }
-totalGap+=gap;
-return{...r,yourRelic,yourGear,yourStars,met,gap};
+const full=roiReqWeeks(r,null);
+weeksTotal+=full;
+if(!met)weeksLeft+=Math.min(full,roiReqWeeks(r,entry));
+for(const k in miss)left[k]+=miss[k];
+return{...r,yourRelic,yourGear,yourStars,met,gap:miss.star+miss.gear+miss.relic};
 });
-  
-// Log debug info for first few targets
-
-if (window.debugGapCounter === undefined) window.debugGapCounter = 0;
-
-if (window.debugGapCounter < 3) {
-
-  console.log('[DEBUG] computeGap for', debugInfo.target, ':', JSON.stringify(debugInfo.lookups, null, 2));
-
-  window.debugGapCounter++;
-
-}
-
-let pct=totalNeeded>0?Math.round((totalHave/totalNeeded)*100):100;
-// Rounding could show "100% complete" next to "1 levels remaining" (seen on the JML card).
-if(totalGap>0 && pct>=100) pct=99;
-return{reqs,totalGap,pct};
+const totalGap=left.star+left.gear+left.relic;
+let pct=weeksTotal>0?Math.round((1-weeksLeft/weeksTotal)*100):100;
+// Never show 100% while something is missing (seen on the JML card).
+if(totalGap>0&&pct>=100)pct=99;
+return{reqs,totalGap,left,pct};
 
 }
 
@@ -6529,6 +6456,14 @@ rp_render();
 
 }
 
+// "12 relic, 5 gear and 2 star levels"
+function rpLeftText(left){
+const parts=[['relic',left.relic],['gear',left.gear],['star',left.star]].filter(p=>p[1]>0);
+const last=parts[parts.length-1];
+const words=parts.map(p=>p[1]+' '+p[0]);
+const list=words.length>1?words.slice(0,-1).join(', ')+' and '+words[words.length-1]:words[0];
+return list+(last[1]===1?' level':' levels');
+}
 function rp_render(){
 
 if(!rp_targets.length)return;
@@ -6591,7 +6526,7 @@ if(sort==='score')return b.score-a.score;
 
 if(sort==='pct')return b.gap.pct-a.gap.pct;
 
-if(sort==='gap')return a.gap.totalGap-b.gap.totalGap;
+if(sort==='weeks')return a.weeksLeft-b.weeksLeft;
 
 if(sort==='name')return a.name.localeCompare(b.name);
 
@@ -6733,7 +6668,7 @@ return`<div class='unlock-card'>
 
       <span class='pct'>${pct}% complete</span>
 
-      <span>${gap.totalGap===0?'All requirements met!':gap.totalGap+(gap.totalGap===1?' level':' levels')+' remaining · about '+Math.max(1,Math.round(it.weeksLeft))+(Math.round(it.weeksLeft)<=1?' week':' weeks')}</span>
+      <span>${gap.totalGap===0?'All requirements met!':rpLeftText(gap.left)+' left · about '+Math.max(1,Math.round(it.weeksLeft))+(Math.round(it.weeksLeft)<=1?' week':' weeks')}</span>
 
     </div>
 
@@ -6867,7 +6802,7 @@ else rp_init();
 
     <option value="score">Highest Score</option>
 
-    <option value="gap">Fewest Relics Needed</option>
+    <option value="weeks">Fewest Weeks Left</option>
 
     <option value="name">Name A–Z</option>
 
@@ -6876,6 +6811,11 @@ else rp_init();
   <input type="text" id="rp-search" placeholder="Search unlocks..." oninput="rp_render()">
 
 </div>
+
+<details class="roi-how" style="margin:0 0 14px">
+  <summary>What "% complete" counts</summary>
+  <p>Progress is measured by time, not by counting levels. Each star, gear level and relic level counts for roughly how many weeks it takes, so R8 to R9 counts for more than three times as much as R2 to R3. The weeks are rough estimates for a free-to-play player, the same ones Next Farm uses.</p>
+</details>
 
 <!-- cards grid -->
 
@@ -6983,8 +6923,8 @@ const PG_PHASES = {
            reason:"Given free at Relic 0 — zero shard farming needed. Required for Jabba GL at R7, Executor crew, and Chewbacca JG. Triple payoff from relic materials alone.",
            tags:["gl","cap","free"],labels:["Jabba req R7","Executor crew","LST ✓"]},
           {n:3,name:"Boushh (Leia Organa)",free:"Chain 4",
-           reason:"Given free at Relic 0. Required for BOTH Jabba R7 AND GLO R7 — one of only two characters that simultaneously feeds two different GL requirements. Relic immediately.",
-           tags:["gl","gl","free"],labels:["Jabba req R7","GLO req R7","LST ✓"]},
+           reason:"Given free at Relic 0. Required at R5 for BOTH Jabba and GLO — one farm that feeds two different GL requirements. Relic immediately.",
+           tags:["gl","gl","free"],labels:["Jabba req R5","GLO req R5","LST ✓"]},
           {n:4,name:"Commander Luke Skywalker",free:"Chain 6",
            reason:"Given free at Relic 0. Required for JKL journey event and GLO GL at R7. JKL must be completed before Jabba GL is accessible — start relicing immediately.",
            tags:["jg","gl","free"],labels:["JKL event","GLO req R7","LST ✓"]},
@@ -7583,10 +7523,10 @@ const SHARD_SOURCE={
   "Hound's Tooth":"hard","Jango Fett":"hard","Iden Versio":"hard","Vulture Droid":"hard","BTL-B Y-wing Starfighter":"hard","TIE Reaper":"hard","Shoretrooper":"hard","Hyena Bomber":"hard","Imperial TIE Bomber":"hard","Emperor's Shuttle":"hard","Greef Karga":"hard","Imperial Super Commando":"hard",
 };
 const SHARDS_TO_STAR=[0,10,25,50,80,145,230,330]; // total shards to reach each star level
-let ROI_CAPITALS=null;
+let ROI_CAPITALS=null,ROI_SOURCES=null;
 function roiSource(name,isShip){
-  const byName={};for(const [n,k] of Object.entries(SHARD_SOURCE))byName[roiNorm(n)]=k;
-  const k=byName[roiNorm(name)];
+  if(!ROI_SOURCES)ROI_SOURCES=new Map(Object.entries(SHARD_SOURCE).map(([n,k])=>[roiNorm(n),k]));
+  const k=ROI_SOURCES.get(roiNorm(name));
   if(k)return{...ROI_SOURCE_RATE[k],confirmed:true};
   if(!ROI_CAPITALS){ROI_CAPITALS=new Set();Object.values(CAP_SHIP).forEach(a=>a.forEach(x=>ROI_CAPITALS.add(roiNorm(x))));}
   if(isShip&&ROI_CAPITALS.has(roiNorm(name)))return{...ROI_SOURCE_RATE.get,confirmed:false};
