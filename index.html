@@ -6945,7 +6945,7 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena. Where swgoh.gg's Unit Tier List shows the unit, its tier (S to D, from win rates) counts for 70%. The rest is how often its squads are placed on defense and hold, or how many players apply its zetas and omicrons, whichever is stronger. Units the tier list doesn't show use those figures alone, and under Best value they always go below units that have a tier. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
     <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
@@ -8098,7 +8098,7 @@ function invCompute(){
   // Worth of a unit to this player: Grand Arena strength scaled by how ready its team is.
   const worth=(g,team)=>(5+30*g*(team?0.2+0.8*team.fit:0.5))*W.gac;
   let kitUnknown=false;
-  const tierText=e=>e&&e.tier?`${e.tier} tier on swgoh.gg's Grand Arena list${e.tierOne?' (5v5 or 3v3 only)':''}. `:'';
+  const tierText=e=>e&&e.tier?`${e.tier} tier on swgoh.gg's Grand Arena list${e.tierOne?' (5v5 or 3v3 only)':''}. `:"No tier on swgoh.gg's Grand Arena list, so it sits below units that have one. ";
   const gacReason=(e,name,id)=>tierText(e)+usedReason(e,name,id);
   const usedReason=(e,name,id)=>{
     if(e&&e.best){
@@ -8124,7 +8124,7 @@ function invCompute(){
       :phase==='proving'?(c.start<=CQ_PG_CONFIRMED?'In Proving Grounds: about 20 shards every 4 weeks':'Due in Proving Grounds about now, but not confirmed in the game data yet')
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
     const team=invBestTeam(c.name,c.id,idx),need=needs(c.name);
-    items.push({name:c.name,id:c.id,kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
+    items.push({name:c.name,id:c.id,tiered:!!(e&&e.tier),kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
       score:(worth(g,team)+need.v)/(2+est.weeks),why:[...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,c.name,c.id),where]});
   });
 
@@ -8154,10 +8154,11 @@ function invCompute(){
     if(zetas.length)todo.push(`${zetas.length} zeta${zetas.length>1?'s':''}${list(zetas)}`);
     if(omis.length)todo.push(`${omis.length} Grand Arena omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
     const team=invBestTeam(name,id,idx),need=build>0?needs(name):{v:0,why:[]};
-    items.push({name:u.name||name,id,kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
+    items.push({name:u.name||name,id,tiered:!!(e&&e.tier),kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
       score:(worth(g,team)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,name,id)]});
   });
-  items.sort((a,b)=>b.score-a.score);
+  // Units with no tier always go below units that have one, whatever they score.
+  items.sort((a,b)=>b.tiered-a.tiered||b.score-a.score);
   return{items,done,kitUnknown};
 }
 
@@ -8220,7 +8221,7 @@ function inv_render(){
   if(soon)list.sort((a,b)=>a.weeks-b.weeks||b.score-a.score);
   const shown=window.inv_all?list:list.slice(0,10);
   box.innerHTML=(kitUnknown?`<div class="inv-note">Your saved roster has no zeta or omicron details, so those are left out. Press Fetch Roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab to add them.</div>`:'')+
-    (shown.length?shown.map((x,i)=>`<div class="roi-card" id="inv-card-${x.id}">
+    (shown.length?shown.map((x,i)=>`${!soon&&!x.tiered&&(i===0||shown[i-1].tiered)?'<div class="inv-note">No Grand Arena tier on swgoh.gg</div>':''}<div class="roi-card" id="inv-card-${x.id}">
       <div class="roi-rank">${i+1}</div>
       <div class="roi-main">
         <div class="roi-name">${escHtml(x.name)}${x.cq?' <span class="roi-tag">Conquest</span>':''}</div>
