@@ -229,6 +229,8 @@ transition:color .2s,border-color .2s;text-transform:uppercase;}
 .inv-bar select{max-width:100%}
 .inv-shards{display:block;margin-top:8px;font-size:12px;color:#8a96a3}
 .inv-shards input{width:64px;margin:0 4px}
+.inv-live{color:#4ade80;font-weight:600}
+.inv-moved{border-color:#f5c842}
 .inv-note{padding:8px 12px;background:#2a230f;border:1px solid #4a3d15;border-radius:8px;color:#f5c842;font-size:12px;line-height:1.5}
 .inv-note a{color:#fff}
 @media(max-width:600px){#panel-roi,#panel-invest{padding:10px}.roi-card{padding:8px 10px}.inv-bar select,.inv-shards input{font-size:16px}}
@@ -6943,7 +6945,7 @@ else rp_init();
   <div id="inv-list"></div>
   <details class="roi-how">
     <summary>How this is worked out</summary>
-    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes, on a similar scale to Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
+    <p>Each card's score is what the work is worth divided by roughly how many weeks it takes. Use it to compare cards on this tab, not with Next Farm. Worth comes from Grand Arena: how often the unit's squads are placed on defense and how often they hold, or how many players apply its zetas and omicrons, whichever is stronger. That is then scaled by how ready your closest team for the unit is, from the top Grand Arena squads and the squads the game suggests. Being needed for a Galactic Legend or journey you haven't finished adds more, the same way as in Next Farm. Only omicrons that work in Grand Arena count. Ones for Territory War, Territory Battles, raids or Conquest are left out, and a character whose omicrons are all for those modes ranks lower unless it's in a top Grand Arena squad.</p>
     <p><b>Conquest units:</b> shards needed, crate sizes and the Proving Grounds list come from the game's own data files (version 0.41.1). A new unit is the main crate reward for 3 Conquests, the second reward for the next 3, then returns in Proving Grounds about a year after its debut. The estimate assumes a Conquest every 4 weeks, the crate you pick above, all 20 main-unit shards from the Wandering Scavenger, and one free 20-shard Proving Grounds win each time. It leaves out the Conquest Pass, crystal refreshes and second-reward shards bought with Conquest Credits.</p>
     <p><b>Shards:</b> shard counts are private to your game account and swgoh.gg's public data leaves them out. Type yours in from the game and it's saved on this device.</p>
     <p><b>Rough guesses:</b> about 3 weeks of materials per omicron and 1 per zeta, based on what players report on the EA forums. Relic and gear weeks match Next Farm.</p>
@@ -7994,9 +7996,78 @@ function invGacTable(){
   return t;
 }
 
+// Squads the game itself suggests for each Conquest character (same data files as above).
+const CQ_SQUADS={
+ MAZKANATA:["ITHANO|QUIGGOLD|KIX|ENFYSNEST"],
+ TRENCH:["COUNTDOOKU|JANGOFETT|WATTAMBOR|NUTEGUNRAY"],
+ COBBVANTH:["CORUSCANTUNDERWORLDPOLICE|LOBOT|TUSKENHUNTRESS|CHIEFNEBIT"],
+ LEIAJEDITRAINING:["GRANDMASTERYODA|JEDIKNIGHTCAL|GENERALKENOBI|HERMITYODA", "GRANDMASTERLUKE|JEDIKNIGHTCAL|GRANDMASTERYODA|HERMITYODA"],
+ QUEENAMIDALA:["ANAKINKNIGHT|PADMEAMIDALA|KIADIMUNDI|R2D2_LEGENDARY", "ANAKINKNIGHT|PADMEAMIDALA|MASTERQUIGON|PADAWANOBIWAN"],
+ MOFFGIDEONS3:["MOFFGIDEONS1|DEATHTROOPER|STORMTROOPER|SCOUTTROOPER_V3"],
+ EZRAEXILE:["JEDIKNIGHTREVAN|JEDIKNIGHTLUKE|JEDIKNIGHTCAL|BASTILASHAN", "GLAHSOKATANO|PADAWANSABINE|HUYANG|GENERALSYNDULLA"],
+ SATELESHAN:["JEDIKNIGHTREVAN|BASTILASHAN|JOLEEBINDO|JUHANI"],
+ DARKREY:["KYLORENUNMASKED|FOSITHTROOPER|GENERALHUX|FIRSTORDERTIEPILOT", "SUPREMELEADERKYLOREN|KYLORENUNMASKED|GENERALHUX|FOSITHTROOPER"],
+ BIBFORTUNA:["BOSSK|JANGOFETT|BOBAFETT|THEMANDALORIAN", "JABBATHEHUTT|KRRSANTAN|BOUSHH|UNDERCOVERLANDO"],
+ JOCASTANU:["KELLERANBEQ|AAYLASECURA|LUMINARAUNDULI|BARRISSOFFEE", "JEDIMASTERMACEWINDU|DEPABILLABA|VANGUARDTEMPLEGUARD|AAYLASECURA"],
+ STRANGER:["BARRISSOFFEE|STARKILLER|VISASMARR|TARONMALICOS"],
+ SM33:["DASHRENDAR|HONDO|ENFYSNEST|YOUNGCHEWBACCA", "GLHONDO|BRUTUS|CAPTAINSILVO|VANE"],
+ DARTHBANE:["DARTHSIDIOUS|MAUL|SAVAGEOPRESS|SITHTROOPER", "SITHPALPATINE"],
+ BOBAFETTSCION:["THEMANDALORIANBESKARARMOR|FENNECSHAND|IG11|KUIIL"],
+ BENSOLO:["REYJEDITRAINING|EPIXFINN|EPIXPOE|FINN", "GLREY|AMILYNHOLDO|EPIXFINN|EPIXPOE"],
+ EMBOANDKEIBU:["EMBO|CADBANE|AURRA_SING|FENNECSHAND"],
+ COMMANDERAHSOKA:["PADMEAMIDALA|AHSOKATANO|ANAKINKNIGHT|GRANDMASTERYODA", "JEDIMASTERKENOBI|GRANDMASTERYODA|GENERALSKYWALKER|GENERALKENOBI"],
+ MAULS7:["BOKATAN|ARMORER|THEMANDALORIANBESKARARMOR|WATTAMBOR"],
+ LUTHENRAEL:["SAWGERRERA|CHIRRUTIMWE|BAZEMALBUS|WEDGEANTILLES", "MONMOTHMA|KYLEKATARN|CARADUNE|PAO"],
+ TARONMALICOS:["CEREJUNDA|CALKESTIS|FULCRUMAHSOKA|REY", "LORDVADER|ADMIRALPIETT|VADER|ROYALGUARD"],
+ DARTHMALGUS:["BASTILASHANDARK|DARTHREVAN|SITHMARAUDER|SITHASSASSIN"],
+};
+const CQ_SQUAD_NAMES={"AAYLASECURA": "Aayla Secura", "ADMIRALPIETT": "Admiral Piett", "AHSOKATANO": "Ahsoka Tano (Snips)", "AMILYNHOLDO": "Amilyn Holdo", "ANAKINKNIGHT": "Jedi Knight Anakin", "ARMORER": "The Armorer", "AURRA_SING": "Aurra Sing", "BARRISSOFFEE": "Barriss Offee", "BASTILASHAN": "Bastila Shan", "BASTILASHANDARK": "Bastila Shan (Fallen)", "BAZEMALBUS": "Baze Malbus", "BOBAFETT": "Boba Fett", "BOKATAN": "Bo-Katan Kryze", "BOSSK": "Bossk", "BOUSHH": "Boushh (Leia Organa)", "BRUTUS": "Brutus", "CADBANE": "Cad Bane", "CALKESTIS": "Cal Kestis", "CAPTAINSILVO": "Captain Silvo", "CARADUNE": "Cara Dune", "CEREJUNDA": "Cere Junda", "CHIEFNEBIT": "Chief Nebit", "CHIRRUTIMWE": "Chirrut Îmwe", "CORUSCANTUNDERWORLDPOLICE": "Coruscant Underworld Police", "COUNTDOOKU": "Count Dooku", "DARTHREVAN": "Darth Revan", "DARTHSIDIOUS": "Darth Sidious", "DASHRENDAR": "Dash Rendar", "DEATHTROOPER": "Death Trooper", "DEPABILLABA": "Depa Billaba", "EMBO": "Embo", "ENFYSNEST": "Enfys Nest", "EPIXFINN": "Resistance Hero Finn", "EPIXPOE": "Resistance Hero Poe", "FENNECSHAND": "Fennec Shand", "FINN": "Finn", "FIRSTORDERTIEPILOT": "First Order TIE Pilot", "FOSITHTROOPER": "Sith Trooper", "FULCRUMAHSOKA": "Ahsoka Tano (Fulcrum)", "GENERALHUX": "General Hux", "GENERALKENOBI": "General Kenobi", "GENERALSKYWALKER": "General Skywalker", "GENERALSYNDULLA": "General Syndulla", "GLAHSOKATANO": "Ahsoka Tano", "GLHONDO": "Pirate King Hondo Ohnaka", "GLREY": "Rey", "GRANDMASTERLUKE": "Jedi Master Luke Skywalker", "GRANDMASTERYODA": "Grand Master Yoda", "HERMITYODA": "Hermit Yoda", "HONDO": "Hondo Ohnaka", "HUYANG": "Huyang", "IG11": "IG-11", "ITHANO": "Captain Ithano", "JABBATHEHUTT": "Jabba the Hutt", "JANGOFETT": "Jango Fett", "JEDIKNIGHTCAL": "Jedi Knight Cal Kestis", "JEDIKNIGHTLUKE": "Jedi Knight Luke Skywalker", "JEDIKNIGHTREVAN": "Jedi Knight Revan", "JEDIMASTERKENOBI": "Jedi Master Kenobi", "JEDIMASTERMACEWINDU": "Jedi Master Mace Windu", "JOLEEBINDO": "Jolee Bindo", "JUHANI": "Juhani", "KELLERANBEQ": "Kelleran Beq", "KIADIMUNDI": "Ki-Adi-Mundi", "KIX": "Kix", "KRRSANTAN": "Krrsantan", "KUIIL": "Kuiil", "KYLEKATARN": "Kyle Katarn", "KYLORENUNMASKED": "Kylo Ren (Unmasked)", "LOBOT": "Lobot", "LORDVADER": "Lord Vader", "LUMINARAUNDULI": "Luminara Unduli", "MASTERQUIGON": "Master Qui-Gon", "MAUL": "Darth Maul", "MOFFGIDEONS1": "Moff Gideon", "MONMOTHMA": "Mon Mothma", "NUTEGUNRAY": "Nute Gunray", "PADAWANOBIWAN": "Padawan Obi-Wan", "PADAWANSABINE": "Padawan Sabine Wren", "PADMEAMIDALA": "Padmé Amidala", "PAO": "Pao", "QUIGGOLD": "Quiggold", "R2D2_LEGENDARY": "R2-D2", "REY": "Rey (Scavenger)", "REYJEDITRAINING": "Rey (Jedi Training)", "ROYALGUARD": "Royal Guard", "SAVAGEOPRESS": "Savage Opress", "SAWGERRERA": "Saw Gerrera", "SCOUTTROOPER_V3": "Scout Trooper", "SITHASSASSIN": "Sith Assassin", "SITHMARAUDER": "Sith Marauder", "SITHPALPATINE": "Sith Eternal Emperor", "SITHTROOPER": "Sith Empire Trooper", "STARKILLER": "Starkiller", "STORMTROOPER": "Stormtrooper", "SUPREMELEADERKYLOREN": "Supreme Leader Kylo Ren", "TARONMALICOS": "Taron Malicos", "THEMANDALORIAN": "The Mandalorian", "THEMANDALORIANBESKARARMOR": "The Mandalorian (Beskar Armor)", "TUSKENHUNTRESS": "Tusken Warrior", "UNDERCOVERLANDO": "Skiff Guard (Lando Calrissian)", "VADER": "Darth Vader", "VANE": "Vane", "VANGUARDTEMPLEGUARD": "Temple Guard", "VISASMARR": "Visas Marr", "WATTAMBOR": "Wat Tambor", "WEDGEANTILLES": "Wedge Antilles", "YOUNGCHEWBACCA": "Vandor Chewbacca"};
+
+// How ready a teammate is, 0 to 1. R7 is the level the rest of this tab aims for.
+function invReady(u){
+  if(!u)return 0;
+  if(u.stars<7)return 0.1;
+  if(u.isGL||u.relic>=7)return 1;
+  if(u.relic>=5)return 0.85;
+  if(u.relic>0)return 0.6;
+  return u.gear>=10?0.35:0.15;
+}
+// The squad for this unit that the player is closest to fielding, from the top Grand
+// Arena squads and the game's own suggestions.
+function invBestTeam(name,id,idx){
+  const squads=[];
+  GAC_SQUADS.rows.forEach(([units])=>{
+    const list=units.split('|');
+    if(list.some(n=>roiNorm(n)===roiNorm(name)))squads.push(list.filter(n=>roiNorm(n)!==roiNorm(name)).map(n=>({name:n,u:roiUnit(n,idx)})));
+  });
+  (CQ_SQUADS[id]||[]).forEach(q=>squads.push(q.split('|').map(i=>({name:CQ_SQUAD_NAMES[i]||i,u:rp_roster[i]||null}))));
+  let best=null;
+  squads.forEach(mates=>{
+    // A pair counts as out of three, so a two-unit squad can't look complete on one teammate.
+    const fit=mates.reduce((a,m)=>a+invReady(m.u),0)/Math.max(3,mates.length);
+    if(!best||fit>best.fit)best={fit,mates};
+  });
+  return best;
+}
+function invTeamReason(t){
+  const ready=t.mates.filter(m=>invReady(m.u)>=0.85),rest=t.mates.filter(m=>invReady(m.u)<0.85);
+  return `Your closest team for it: ${ready.length} of ${t.mates.length} teammates ready${ready.length?` (${ready.map(m=>m.name).join(', ')})`:''}${rest.length?`. Still to build: ${rest.map(m=>`${m.name} (${roiState(m.u)})`).join(', ')}`:''}`;
+}
+
 function invCompute(){
   const idx=roiRosterIndex(),W=ROI_STAGE_W[roiStage()],gac=invGacTable();
   const items=[],done=[];
+  // What Next Farm says each unit is needed for in this roster: GLs, journeys, assault battles and so on.
+  const nf={};
+  roiCompute().list.forEach(c=>{nf[roiNorm(c.name)]=c;});
+  const needs=name=>{
+    const c=nf[roiNorm(name)];
+    if(!c)return{v:0,why:[]};
+    const un=c.reasons.find(r=>/^(Needed for|Leads to|Last piece)/.test(r.t));
+    return{v:(c.parts.unlock||0)+(c.parts.events||0),why:un?[un.t]:[]};
+  };
+  // Worth of a unit to this player: Grand Arena strength scaled by how ready its team is.
+  const worth=(g,team)=>(5+30*g*(team?0.2+0.8*team.fit:0.5))*W.gac;
   let kitUnknown=false;
   const gacReason=(e,name,id)=>{
     if(e&&e.best){
@@ -8020,8 +8091,9 @@ function invCompute(){
       :phase==='second'?`Second Conquest reward until about ${last(6)}, then not available until Proving Grounds`
       :phase==='proving'?(c.start<=CQ_PG_CONFIRMED?'In Proving Grounds: about 20 shards every 4 weeks':'Due in Proving Grounds about now, but not confirmed in the game data yet')
       :'Out of Conquest crates for now. Due in Proving Grounds about a year after its debut';
+    const team=invBestTeam(c.name,c.id,idx),need=needs(c.name);
     items.push({name:c.name,id:c.id,kind:'locked',cq:true,typed:c.id in(cqReadShards()[cqAccount()]||{}),have,need:c.need,runs:est.runs,weeks:est.weeks,
-      score:(20*W.unlock+20*g*W.gac)/(2+est.weeks),why:[gacReason(e,c.name,c.id),where]});
+      score:(worth(g,team)+need.v)/(2+est.weeks),why:[...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,c.name,c.id),where]});
   });
 
   // 2. Units they own that matter in Grand Arena, plus every Conquest character.
@@ -8048,8 +8120,9 @@ function invCompute(){
     if(build>0)todo.push(`${roiState(u)} → R7`);
     if(zetas.length)todo.push(`${zetas.length} zeta${zetas.length>1?'s':''}${list(zetas)}`);
     if(omis.length)todo.push(`${omis.length} Grand Arena omicron${omis.length>1?'s':''}${list(omis.map(o=>o[1]))}`);
+    const team=invBestTeam(name,id,idx),need=build>0?needs(name):{v:0,why:[]};
     items.push({name:u.name||name,id,kind:'owned',cq:!!cq,relic:build>0,kit:zetas.length+omis.length>0,weeks,
-      score:(10+20*g)*W.gac*share/(2+weeks),why:['Still to do: '+todo.join(', '),gacReason(e,name,id)]});
+      score:(worth(g,team)*share+need.v)/(2+weeks),why:['Still to do: '+todo.join(', '),...(team?[invTeamReason(team)]:[]),...need.why,gacReason(e,name,id)]});
   });
   items.sort((a,b)=>b.score-a.score);
   return{items,done,kitUnknown};
@@ -8058,12 +8131,40 @@ function invCompute(){
 const INV_FILTERS={all:['Everything',()=>true],cq:['Conquest units',x=>x.cq],kit:['Zetas and GAC omicrons',x=>x.kit],relic:['Push to R7',x=>x.relic]};
 function inv_setFilter(f){window.inv_filter=f;window.inv_all=false;inv_render();}
 function inv_setCrate(i){try{localStorage.setItem(CQ_CRATE_KEY,i);}catch(e){}inv_render();}
-function inv_setShards(id,v){
+// Saves as you type and updates that card straight away. Phone number pads have no Enter
+// key, so waiting for one would look like nothing happened.
+function inv_typeShards(el,id){
   const c=CONQUEST_UNITS.find(x=>x.id===id);if(!c)return;
-  const all=cqReadShards(),acc=cqAccount();
-  (all[acc]=all[acc]||{})[id]=Math.max(0,Math.min(c.need,parseInt(v,10)||0));
+  const all=cqReadShards(),acc=cqAccount(),mine=all[acc]=all[acc]||{};
+  if(el.value.trim()==='')delete mine[id];
+  else{
+    const n=Math.max(0,Math.min(c.need,parseInt(el.value,10)||0));
+    mine[id]=n;
+    if(String(n)!==el.value)el.value=n;
+  }
   try{localStorage.setItem(CQ_SHARDS_KEY,JSON.stringify(all));}catch(e){}
-  inv_render();
+  const x=invCompute().items.find(i=>i.id===id),card=el.closest('.roi-card');
+  if(!x||!card)return;
+  card.querySelector('.roi-meta').innerHTML=invMeta(x);
+  card.querySelector('.roi-score').textContent=(x.score*10).toFixed(1);
+  card.querySelector('.inv-live').textContent=invLive(x);
+  window.inv_moved=id;
+}
+// Re-sorts once the player has left the shard boxes, so moving to the next box isn't interrupted.
+function inv_leaveShards(){
+  setTimeout(()=>{
+    if(!window.inv_moved||document.activeElement?.closest?.('.inv-shards'))return;
+    const id=window.inv_moved;window.inv_moved=null;
+    inv_render();
+    let card=document.getElementById('inv-card-'+id);
+    if(!card){window.inv_all=true;inv_render();card=document.getElementById('inv-card-'+id);}
+    if(card){card.classList.add('inv-moved');card.scrollIntoView({block:'center',behavior:'smooth'});}
+  },250);
+}
+const invWeeks=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
+const invLive=x=>x.weeks>0?`${invWeeks(x.weeks)} left`:'ready to unlock';
+function invMeta(x){
+  return `${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${invLive(x)}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}`;
 }
 
 function inv_render(){
@@ -8079,21 +8180,22 @@ function inv_render(){
   document.getElementById('inv-stage').textContent=`Weighted for a ${PG_PHASES[roiStage()].label.toLowerCase()} account.`;
   bar.innerHTML=`<div class="inv-bar">
     <div class="roi-sort">Show: ${Object.entries(INV_FILTERS).map(([k,[l]])=>`<button class="${k===f?'on':''}" onclick="inv_setFilter('${k}')">${l}</button>`).join('')}</div>
+    <div class="roi-sort">Sort: <button class="${window.inv_sort==='weeks'?'':'on'}" onclick="window.inv_sort='value';inv_render()">Best value</button><button class="${window.inv_sort==='weeks'?'on':''}" onclick="window.inv_sort='weeks';inv_render()">Fewest weeks left</button></div>
     <label class="roi-sort">Your usual Conquest crate: <select onchange="inv_setCrate(this.value)">${CQ_CRATES.map(([l],i)=>`<option value="${i}"${i===cr?' selected':''}>${l}</option>`).join('')}</select></label>
   </div>`;
-  const list=items.filter(INV_FILTERS[f][1]);
+  const soon=window.inv_sort==='weeks',list=items.filter(INV_FILTERS[f][1]);
+  if(soon)list.sort((a,b)=>a.weeks-b.weeks||b.score-a.score);
   const shown=window.inv_all?list:list.slice(0,10);
-  const wk=n=>{const r=Math.max(1,Math.round(n));return `about ${r} week${r>1?'s':''}`;};
   box.innerHTML=(kitUnknown?`<div class="inv-note">Your saved roster has no zeta or omicron details, so those are left out. Press Fetch Roster on the <a href="#" onclick="switchTab('roster');return false">Roster Planner</a> tab to add them.</div>`:'')+
-    (shown.length?shown.map((x,i)=>`<div class="roi-card">
+    (shown.length?shown.map((x,i)=>`<div class="roi-card" id="inv-card-${x.id}">
       <div class="roi-rank">${i+1}</div>
       <div class="roi-main">
         <div class="roi-name">${escHtml(x.name)}${x.cq?' <span class="roi-tag">Conquest</span>':''}</div>
-        <div class="roi-meta">${x.kind==='locked'?`Not unlocked · ${x.typed?`${x.have}/${x.need} shards`:'shards not entered, counted as 0'} · `:'Unlocked · '}<span class="roi-farm roi-${roiFarmLabel(x.weeks)}">${x.weeks>0?wk(x.weeks)+' left':'ready to unlock'}</span>${x.kind==='locked'&&x.runs?` · ${x.runs} more run${x.runs>1?'s':''}`:''}</div>
+        <div class="roi-meta">${invMeta(x)}</div>
         <ul class="roi-why">${x.why.map(w=>`<li>${escHtml(w)}</li>`).join('')}</ul>
-        ${x.kind==='locked'?`<label class="inv-shards">Shards you have: <input type="number" inputmode="numeric" min="0" max="${x.need}" value="${x.have}" onchange="inv_setShards('${x.id}',this.value)"> of ${x.need}</label>`:''}
+        ${x.kind==='locked'?`<label class="inv-shards">Shards you have: <input type="number" inputmode="numeric" min="0" max="${x.need}" value="${x.typed?x.have:''}" placeholder="0" onfocus="this.select()" oninput="inv_typeShards(this,'${x.id}')" onblur="inv_leaveShards()"> of ${x.need} → <b class="inv-live">${invLive(x)}</b></label>`:''}
       </div>
-      <div class="roi-score" title="Worth per week of work">${x.score.toFixed(1)}</div>
+      <div class="roi-score" title="Worth per week of work">${(x.score*10).toFixed(1)}</div>
     </div>`).join(''):'<div class="roi-empty">Nothing left to do here.</div>')+
     (list.length>10?`<button class="roi-more" onclick="window.inv_all=!window.inv_all;inv_render()">${window.inv_all?'Show top 10':'Show all '+list.length}</button>`:'')+
     (done.length&&f!=='relic'&&f!=='kit'?`<p class="roi-sub">Conquest units already finished: ${escHtml(done.join(', '))}.</p>`:'');
